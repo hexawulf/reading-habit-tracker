@@ -373,6 +373,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5003/assets/nope.js  
 
 | Version | Date | Highlights |
 |---|---|---|
+| **1.3.1** | 2026-11 | Canonical teal UI (slate surfaces, teal actions, MB favicons); test/dev guards that keep tests off the live database; fail-fast `SESSION_SECRET`; explicit `install-client` instead of `postinstall`; real `robots.txt` + `sitemap.xml` |
 | **1.3.0** | 2026-11 | Zero `npm audit` advisories (root + client); modular `server.js` (routers + CSV module); modular Firebase SDKs; React Router 7; SHA-pinned CI on Node 24 + Dependabot + `SECURITY.md`; Playwright E2E smoke suite |
 | **1.2.1** | 2026-11 | Collapsed duplicate stats module to one shared source; removed unused Chart.js and axios; removed duplicate root icons |
 | **1.2.0** | 2026-11 | Client moved from Create React App to Vite; client tests run on Vitest; Google Fonts allowed by the CSP; client security updates |
