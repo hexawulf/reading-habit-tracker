@@ -25,7 +25,7 @@ const AboutModal = ({ onClose }) => {
         <h2>About Reading Habit Tracker</h2>
         <p>A web application for tracking and visualizing your reading habits using Goodreads export data.</p>
 
-        <p>Version 1.3.0</p>
+        <p>Version 1.3.1</p>
         <p>Released: November 2026</p>
 
         <h3>Overview</h3>
@@ -64,12 +64,12 @@ const AboutModal = ({ onClose }) => {
           <li><strong>Styling:</strong> Custom CSS</li>
         </ul>
 
-        <h3>What's new in 1.3.0</h3>
+        <h3>What's new in 1.3.1</h3>
         <ul>
-          <li>Zero dependency vulnerabilities across server and client (modular Firebase SDK, React Router 7, Express 4.22)</li>
-          <li>Modularized server architecture (auth, data, and Goodreads CSV modules) with unchanged API behavior</li>
-          <li>Keyboard-accessible About modal (press Escape to close) and shared chart stylesheets</li>
-          <li>Playwright end-to-end smoke suite, Dependabot, and hardened SHA-pinned CI</li>
+          <li>Canonical 0xWulf teal look: slate surfaces, teal actions and links, and a new MB logo and favicons</li>
+          <li>Safer start-up: the server refuses to run without a session secret</li>
+          <li>Test and development guards that keep test runs away from the live database</li>
+          <li>robots.txt and sitemap.xml are served as real files</li>
         </ul>
 
         <h3>Contact</h3>

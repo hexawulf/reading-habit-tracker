@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-11-29
+
+Teal UI refresh plus security guards for tests, the dev proxy and start-up.
+The production API, routes, cookies and CSP are unchanged.
+
+### Security
+- Tests, the E2E suite and `connectMongo` under `NODE_ENV=test` accept only
+  loopback `mongodb://` URIs and refuse `NODE_ENV=production`, so a test run
+  can no longer reach the live Atlas database.
+- The Vite dev `/api` proxy defaults to `:5093`, refuses the production port
+  `:5003` unless `ALLOW_PROD_PROXY=1`, and `server.fs.allow` is limited to
+  `../shared`.
+- The unpinned `postinstall` hook is replaced by an explicit
+  `npm run install-client` (`npm ci`), matching CI. Setup and deploy docs
+  updated.
+- `npm run test:e2e:live`, `ecosystem.config.js` and the deploy docs warn
+  before touching production.
+- The server fails fast when `SESSION_SECRET` is missing instead of falling
+  back to a hard-coded secret.
+
+### Fixed
+- `/robots.txt` and `/sitemap.xml` are served as real files instead of the SPA
+  shell.
+
 ### Changed
 - UI recolor to the canonical 0xWulf teal palette shared with PiDeck, PiTasker,
   and CodePatchwork: slate surfaces, teal-700 actions (white text),
