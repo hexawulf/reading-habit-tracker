@@ -8,6 +8,7 @@ import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
 import FileUpload from './components/FileUpload'; // Added FileUpload import
+import RouteCanonical from './components/RouteCanonical';
 
 // Import pages
 import Dashboard from './pages/Dashboard';
@@ -29,6 +30,7 @@ function App() {
 
   return (
     <Router>
+      <RouteCanonical />
       <ReadingDataProvider>
         <div className="app">
           <Header toggleSidebar={toggleSidebar} />
