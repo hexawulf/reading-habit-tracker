@@ -1,0 +1,13 @@
+Book Id,Title,Author,My Rating,Number of Pages,Date Read,Exclusive Shelf
+1,Emma,Jane Austen,5,474,2026/02/10,read
+2,Persuasion,Jane Austen,4,249,2026/05/02,read
+3,Dracula,Bram Stoker,4,418,2026/07/14,read
+4,Middlemarch,George Eliot,0,880,,currently-reading
+5,The Brothers Karamazov,Fyodor Dostoevsky,0,796,,currently-reading
+6,Moby-Dick,Herman Melville,0,635,,to-read
+7,Bleak House,Charles Dickens,0,1017,,to-read
+8,Anna Karenina,Leo Tolstoy,0,864,,to-read
+9,The Count of Monte Cristo,Alexandre Dumas,0,1276,,to-read
+10,North and South,Elizabeth Gaskell,0,521,,to-read
+11,The Moonstone,Wilkie Collins,0,528,,to-read
+12,Wuthering Heights,Emily Bronte,0,416,,to-read

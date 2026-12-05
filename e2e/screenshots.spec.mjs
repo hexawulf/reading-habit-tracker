@@ -6,16 +6,17 @@
 //
 //   CAPTURE_SCREENSHOTS=1 npm run test:e2e -- e2e/screenshots.spec.mjs
 //
-// It seeds ONLY the synthetic sample-goodreads.csv fixture via the guest upload
-// flow (localStorage, never a real account), asserts the rendered DOM contains
-// no private IPs / internal hostnames / personal emails, and writes:
-//   docs/screenshots/dashboard-dark.png
-//   docs/screenshots/dashboard-light.png
-//   docs/screenshots/monthly-progress.png
+// It uses ONLY synthetic data: the built-in demo library and the
+// readme-pile.csv fixture (guest upload, localStorage, never a real account),
+// asserts the rendered DOM contains no private IPs / internal hostnames /
+// personal emails, and writes into docs/screenshots/:
+//   dashboard-dark.png, dashboard-light.png, yearly-pace-dark.png,
+//   reading-stats-dark.png, recent-books-search-light.png, to-read-light.png,
+//   mobile-yearly-dark.png
 //
 // author: 0xWulf
 // description: synthetic-data README screenshots
-// date modified: 2026-11-22
+// date modified: 2026-12-05
 
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +25,7 @@ import { mkdirSync } from 'node:fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const FIXTURE_CSV = join(__dirname, 'fixtures', 'sample-goodreads.csv');
+const PILE_CSV = join(__dirname, 'fixtures', 'readme-pile.csv');
 const OUT_DIR = join(ROOT, 'docs', 'screenshots');
 
 // Strings that must never appear in a committed screenshot's DOM text.
@@ -45,50 +46,81 @@ async function assertNoLeak(page, label) {
   }
 }
 
+const shot = async (page, name, opts = {}) => {
+  await assertNoLeak(page, name);
+  await page.screenshot({ path: join(OUT_DIR, `${name}.png`), ...opts });
+};
+
+async function setTheme(page, theme) {
+  await page.goto('/');
+  await page.evaluate((t) => localStorage.setItem('theme', t), theme);
+  await page.reload({ waitUntil: 'networkidle' });
+}
+
+async function loadDemo(page) {
+  await page.getByRole('button', { name: 'Try the demo library' }).first().click();
+  await expect(page.locator('.demo-badge')).toBeVisible();
+}
+
+// Navigate in-app (a reload would drop the demo), then park the pointer off
+// the hover-expand sidebar and any chart and let the chart animations finish.
+async function go(page, link) {
+  await page.getByRole('link', { name: link, exact: true }).click();
+  const { width, height } = page.viewportSize();
+  await page.mouse.move(width - 5, height - 5);
+  await page.waitForTimeout(2500);
+}
+
 test.describe('README screenshots', () => {
   test.skip(process.env.CAPTURE_SCREENSHOTS !== '1', 'set CAPTURE_SCREENSHOTS=1 to capture');
-  test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test('capture dashboard (dark/light) and monthly progress', async ({ page }) => {
-    mkdirSync(OUT_DIR, { recursive: true });
+  test.describe('desktop', () => {
+    test.use({ viewport: { width: 1440, height: 900 } });
 
-    // Seed guest data.
-    await page.goto('/upload');
-    await page.locator('input[type="file"]#file').setInputFiles(FIXTURE_CSV);
-    await page.getByRole('button', { name: 'Upload File' }).click();
-    await expect(page.getByRole('heading', { name: 'Reading Dashboard' })).toBeVisible();
+    test('demo library: dashboard, yearly pace, stats, search', async ({ page }) => {
+      mkdirSync(OUT_DIR, { recursive: true });
+      await setTheme(page, 'dark');
+      await loadDemo(page);
+      await page.mouse.move(1435, 895);
+      await page.waitForTimeout(2500);
+      await shot(page, 'dashboard-dark');
+      await go(page, 'Yearly Progress');
+      await shot(page, 'yearly-pace-dark');
+      await go(page, 'Reading Stats');
+      await shot(page, 'reading-stats-dark');
 
-    // Dashboard — dark (default).
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Reading Dashboard' })).toBeVisible();
-    await page.mouse.move(1435, 2);
-    await page.waitForTimeout(800);
-    await assertNoLeak(page, 'dashboard-dark');
-    await page.screenshot({ path: join(OUT_DIR, 'dashboard-dark.png'), fullPage: true });
+      await setTheme(page, 'light');
+      await loadDemo(page);
+      await page.mouse.move(1435, 895);
+      await page.waitForTimeout(2500);
+      await shot(page, 'dashboard-light');
+      await go(page, 'Recent Books');
+      await page.locator('#book-search').fill('jane');
+      await page.waitForTimeout(500);
+      await shot(page, 'recent-books-search-light');
+    });
 
-    // Dashboard — light.
-    await page.locator('.theme-toggle-icon').click();
-    await page.mouse.move(1435, 2);
-    await page.waitForTimeout(500);
-    await assertNoLeak(page, 'dashboard-light');
-    await page.screenshot({ path: join(OUT_DIR, 'dashboard-light.png'), fullPage: true });
+    test('to-read pile from a synthetic export', async ({ page }) => {
+      await setTheme(page, 'light');
+      await page.goto('/upload');
+      await page.locator('input[type="file"]#file').setInputFiles(PILE_CSV);
+      await page.getByRole('button', { name: 'Upload File' }).click();
+      await expect(page.getByRole('heading', { name: 'Reading Dashboard' })).toBeVisible();
+      await go(page, 'To-Read Pile');
+      await expect(page.getByRole('heading', { name: 'To-Read Pile' })).toBeVisible();
+      // Clip above the footer (the fixed sidebar overlaps its left edge).
+      await shot(page, 'to-read-light', { clip: { x: 0, y: 0, width: 1440, height: 800 } });
+    });
+  });
 
-    // Back to dark, then Monthly Progress.
-    await page.locator('.theme-toggle-icon').click();
-    await page.waitForTimeout(300);
-    await page.getByRole('link', { name: 'Monthly Progress', exact: true }).click();
-    await expect(page.getByRole('heading', { name: /Monthly Reading Progress/ })).toBeVisible();
-    // Pick a year that has data in the fixture so the charts are populated.
-    const yearSelect = page.locator('select').first();
-    if (await yearSelect.count()) {
-      const opts = await yearSelect.locator('option').allTextContents();
-      if (opts.includes('2023')) await yearSelect.selectOption('2023');
-    }
-    // Move the pointer to an empty area (top-right corner, off any chart bar
-    // and off the hover-expand sidebar) so no tooltip appears in the capture.
-    await page.mouse.move(1435, 2);
-    await page.waitForTimeout(900);
-    await assertNoLeak(page, 'monthly-progress');
-    await page.screenshot({ path: join(OUT_DIR, 'monthly-progress.png'), fullPage: true });
+  test.describe('phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+
+    test('yearly progress at 390 px', async ({ page }) => {
+      await setTheme(page, 'dark');
+      await loadDemo(page);
+      await go(page, 'Yearly Progress');
+      await shot(page, 'mobile-yearly-dark');
+    });
   });
 });
