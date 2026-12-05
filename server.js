@@ -22,6 +22,8 @@ const path = require('path');
 
 const authRoutes = require('./src/routes/auth');
 const dataRoutes = require('./src/routes/data');
+const { corsOrigin } = require('./src/cors-origin');
+const { originCheck } = require('./src/middleware/originCheck');
 
 logger.info('✅ Winston logger initialized – startup check');
 
@@ -105,11 +107,13 @@ app.use(helmet({
   crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
 }));
 
-// Middleware
+// Middleware. CORS fails closed in production without CLIENT_URL (A2-2), and
+// state-changing cross-origin requests are rejected (A2-3).
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  origin: corsOrigin(),
   credentials: true
 }));
+app.use(originCheck);
 app.use(express.json({ limit: '2mb' }));
 const sessionStore = MongoStore.create({
   // Reuse the mongoose connection so tests and production share one client.
@@ -189,7 +193,7 @@ app.get('/*splat', (req, res) => {
 });
 
 // Global error handler — must be registered before listen()
-app.use((err, req, res, _next) => {
+function errorHandler(err, req, res, _next) {
   const status = err.status || err.statusCode || 500;
   // 4xx errors are client/scanner noise — log at warn to keep error logs meaningful
   if (status >= 400 && status < 500) {
@@ -202,8 +206,13 @@ app.use((err, req, res, _next) => {
       ip: req.ip
     });
   }
-  res.status(status).json({ error: err.message || 'Unexpected server error. Please try again later.' });
-});
+  // Never leak internal error messages (mongoose/multer internals) on 5xx (A2-5).
+  const body = status >= 500
+    ? 'Unexpected server error. Please try again later.'
+    : (err.message || 'Unexpected server error. Please try again later.');
+  res.status(status).json({ error: body });
+}
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5003;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -242,6 +251,7 @@ if (require.main === module) {
 }
 
 module.exports = app; // For testing purposes
+module.exports.errorHandler = errorHandler; // unit-tested directly (A2-5)
 module.exports.start = start;
 module.exports.initFirebase = initFirebase;
 module.exports.connectMongo = connectMongo;

@@ -25,6 +25,7 @@ const DB_SUITES = [
   'hardening.test.js',
   'static.test.js',
   'connect-mongo-upgrade.test.js',
+  'a2-hardening.test.js',
 ];
 
 const testPath = expect.getState().testPath || '';
