@@ -88,12 +88,14 @@
 }
 
 .instructions-card a {
-  color: #4CAF50;
-  text-decoration: none;
+  /* A8 (WCAG AA): themed link colour, underlined so it is not told apart from
+     the surrounding text by colour alone (was green #4CAF50, 2.8:1). */
+  color: var(--current-link);
+  text-decoration: underline;
 }
 
 .instructions-card a:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 /* Additional styling for form elements */

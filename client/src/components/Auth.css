@@ -65,12 +65,12 @@
 }
 
 .google-btn {
-  background-color: #4285f4;
+  background-color: #1d4ed8; /* blue-700: white text 6.7:1 (A8, WCAG AA) */
   color: white;
 }
 
 .username-btn {
-  background-color: #34a853;
+  background-color: var(--teal-700); /* canonical teal action, white 5.5:1 */
   color: white;
 }
 
@@ -83,7 +83,7 @@
 .toggle-auth-btn {
   background: none;
   border: none;
-  color: #666;
+  color: var(--current-link); /* was #666: 2.5:1 on the dark dialog */
   text-decoration: underline;
   cursor: pointer;
   margin-top: 10px;

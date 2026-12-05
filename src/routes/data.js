@@ -21,7 +21,7 @@ const path = require('path');
 const rateLimit = /** @type {any} */ (require('express-rate-limit'));
 const logger = require('../logger');
 const User = require('../../models/User');
-const { parseGoodreadsFull } = require('../csv/goodreads');
+const { parseGoodreadsFull, NOT_GOODREADS } = require('../csv/goodreads');
 const { generateStats } = require('../../shared/stats');
 
 const router = express.Router();
@@ -150,8 +150,11 @@ router.post('/api/upload', uploadLimiter, (req, res) => {
         return res.json({ data: { books, stats, toRead } });
       } catch (parseError) {
         logger.warn('Error parsing CSV', { message: parseError.message });
-        // Surface the row-cap message (A2-7); everything else stays generic.
-        const msg = /too many rows/i.test(parseError.message || '')
+        // Surface the row-cap (A2-7) and header-check (A8) messages; they are
+        // built from fixed strings and column names, never from cell data.
+        // Everything else stays generic.
+        const m = parseError.message || '';
+        const msg = /too many rows/i.test(m) || m.startsWith(NOT_GOODREADS)
           ? parseError.message
           : 'Failed to parse CSV file. Please ensure it is a valid Goodreads export.';
         return res.status(400).json({ error: msg });

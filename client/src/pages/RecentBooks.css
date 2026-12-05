@@ -49,7 +49,7 @@
 
 .sort-order {
   padding: 0.5rem 0.75rem;
-  background-color: #38a169 !important; /* Dark theme friendly green */
+  background-color: #0f766e !important; /* teal-700 (A8: WCAG AA) */
   color: var(--night-owl-text) !important;
   border: 1px solid var(--night-owl-border) !important; /* Consistent border */
   border-radius: 4px;
@@ -58,7 +58,7 @@
 }
 
 .sort-order:hover {
-  background-color: #2f855a !important; /* Darker green on hover */
+  background-color: #115e59 !important; /* teal-800 */
 }
 
 .books-table-container {
@@ -142,9 +142,9 @@
 }
 
 .page-btn.active {
-  background-color: #38a169 !important; /* Dark theme active green */
+  background-color: #0f766e !important; /* teal-700 */
   color: var(--night-owl-text) !important;
-  border-color: #38a169 !important;
+  border-color: #0f766e !important;
 }
 
 .page-btn:disabled {
@@ -186,13 +186,13 @@ body.light-theme .sort-controls select, body.light-theme .rating-filter select {
 }
 
 body.light-theme .sort-order {
-  background-color: #4CAF50 !important; /* Original green */
+  background-color: #0f766e !important; /* teal-700 (A8: WCAG AA) */
   color: white !important;
   border: 1px solid var(--light-border) !important;
 }
 
 body.light-theme .sort-order:hover {
-  background-color: #3d9c40 !important; /* Original hover green */
+  background-color: #115e59 !important; /* teal-800 */
 }
 
 body.light-theme .books-table {
@@ -208,12 +208,12 @@ body.light-theme .books-table th, body.light-theme .books-table td {
 }
 
 body.light-theme .books-table th {
-  background-color: #4CAF50 !important; /* Original header green */
+  background-color: #0f766e !important; /* teal-700 (A8: white text 5.5:1) */
   color: white !important;
 }
 
 body.light-theme .books-table th:hover {
-  background-color: #3d9c40 !important; /* Original header hover green */
+  background-color: #115e59 !important; /* teal-800 */
 }
 
 body.light-theme .books-table tbody tr:nth-child(even) {
@@ -241,9 +241,9 @@ body.light-theme .page-btn:hover {
 }
 
 body.light-theme .page-btn.active {
-  background-color: #4CAF50 !important;
+  background-color: #0f766e !important;
   color: white !important;
-  border-color: #4CAF50 !important;
+  border-color: #0f766e !important;
 }
 
 body.light-theme .page-btn:disabled {

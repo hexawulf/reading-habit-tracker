@@ -35,11 +35,18 @@ const MAX_ROWS = () => Number(process.env.MAX_CSV_ROWS || 100000);
 // column names (__proto__, constructor, …) can never flow into a book object.
 const PILE_SHELVES = new Set(['to-read', 'currently-reading']);
 
+// A8: the columns a file must have to be a Goodreads export. Without them every
+// row would be dropped and the user would see an empty library instead of an
+// error. Author, rating, pages and dates stay optional (they have fallbacks).
+const REQUIRED_COLUMNS = ['Title', 'Exclusive Shelf'];
+const NOT_GOODREADS = 'Not a Goodreads export';
+
 const parseGoodreadsStream = (stream) =>
   new Promise((res, rej) => {
     const books = [];
     const toRead = [];
     let rows = 0;
+    let sawHeaders = false;
     let settled = false;
     const parser = csvParser();
     const fail = (err) => {
@@ -51,6 +58,14 @@ const parseGoodreadsStream = (stream) =>
     stream
       .on('error', (e) => fail(new Error('File read failed: ' + e.message)))
       .pipe(parser)
+      .on('headers', (headers) => {
+        sawHeaders = true;
+        const names = new Set(headers.map((h) => String(h).trim()));
+        const missing = REQUIRED_COLUMNS.filter((c) => !names.has(c));
+        if (missing.length > 0) {
+          fail(new Error(`${NOT_GOODREADS}: missing column(s) ${missing.join(', ')}`));
+        }
+      })
       .on('data', (row) => {
         if (settled) return;
         if (++rows > MAX_ROWS()) {
@@ -75,6 +90,7 @@ const parseGoodreadsStream = (stream) =>
       .on('error', (e) => fail(new Error('CSV parse failed: ' + e.message)))
       .on('end', () => {
         if (settled) return;
+        if (!sawHeaders) return fail(new Error(`${NOT_GOODREADS}: the file is empty`));
         settled = true;
         res({ books, toRead });
       });
@@ -86,4 +102,4 @@ const parseGoodreadsFull = (buffer) => parseGoodreadsStream(Readable.from(buffer
 // Read shelf only (the pre-1.4.0 API, kept for callers and tests).
 const parseGoodreadsBuffer = async (buffer) => (await parseGoodreadsFull(buffer)).books;
 
-module.exports = { parseGoodreadsBuffer, parseGoodreadsFull };
+module.exports = { parseGoodreadsBuffer, parseGoodreadsFull, NOT_GOODREADS };

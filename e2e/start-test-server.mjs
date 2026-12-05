@@ -11,11 +11,12 @@
 //
 // author: 0xWulf
 // description: in-memory-Mongo bootstrap for the E2E server
-// date modified: 2026-11-22
+// date modified: 2026-12-05
 
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createRequire } from 'node:module';
 import { generateKeyPairSync } from 'node:crypto';
+import { LEGACY_USER } from './legacy-user.mjs';
 
 const require = createRequire(import.meta.url);
 const { assertSafeTestMongoUri } = require('../src/safety');
@@ -47,6 +48,29 @@ function setFakeFirebaseEnv() {
   process.env.FIREBASE_CLIENT_X509_CERT_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/e2e%40mybooks-e2e-fake.iam.gserviceaccount.com';
 }
 
+// A8 upgrade test: one account exactly as v1.3.1 stored it — a bcrypt cost-10
+// hash (1.4.0 hashes new passwords at cost 12) and readingData without the
+// 1.4.0 `toRead` field. Inserted through the raw collection so no 1.4.0 schema
+// default is applied. The in-memory database only exists for this E2E run.
+async function seedLegacyUser() {
+  const bcrypt = require('bcrypt');
+  const User = require('../models/User');
+  await User.collection.insertOne({
+    username: LEGACY_USER.username,
+    password: await bcrypt.hash(LEGACY_USER.password, 10),
+    readingData: {
+      books: [
+        { title: 'Walden', author: 'Henry David Thoreau', myRating: 4, pages: 352, dateRead: new Date('2025-04-02T00:00:00Z') },
+        { title: 'Dracula', author: 'Bram Stoker', myRating: 5, pages: 418, dateRead: new Date('2025-10-31T00:00:00Z') },
+        { title: 'Ethan Frome', author: 'Edith Wharton', myRating: 3, pages: 195, dateRead: new Date('2024-01-20T00:00:00Z') },
+      ],
+      stats: { totalBooks: 3 },
+      goals: { yearly: 30, monthly: 3 },
+    },
+    createdAt: new Date('2026-11-29T00:00:00Z'),
+  });
+}
+
 async function main() {
   const mongod = await MongoMemoryServer.create();
   process.env.MONGO_URI = mongod.getUri();
@@ -61,6 +85,7 @@ async function main() {
 
   const server = require('../server.js');
   const httpServer = await server.start();
+  await seedLegacyUser();
 
   const shutdown = async () => {
     try {

@@ -7,12 +7,16 @@
 // runs the Chromium smoke tests against it.
 //
 // Live runs (`npm run test:e2e:live`): MYBOOKS_BASE_URL is set to the public
-// site; no local server is started and only read-only / guest-safe assertions
-// run (the suite never writes to any user account).
+// site; no local server is started and only tests tagged @live run (--grep);
+// e2e/support.mjs blocks every non-GET request to the live site.
+//
+// Both scripts then run e2e/assert-results.mjs on the JSON report, so a run
+// that skips tests or collects too few fails even when Playwright exits 0.
+// The README screenshot spec is only collected with CAPTURE_SCREENSHOTS=1.
 //
 // author: 0xWulf
 // description: Playwright config (chromium project)
-// date modified: 2026-11-22
+// date modified: 2026-12-05
 
 import { defineConfig, devices } from '@playwright/test';
 
@@ -24,11 +28,12 @@ const isLive = !!process.env.MYBOOKS_BASE_URL;
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.spec.mjs',
+  testIgnore: process.env.CAPTURE_SCREENSHOTS === '1' ? [] : ['**/screenshots.spec.mjs'],
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
-  reporter: [['list']],
+  reporter: [['list'], ['json', { outputFile: 'playwright-report/e2e-results.json' }]],
   timeout: 60_000,
   expect: { timeout: 10_000 },
   use: {
