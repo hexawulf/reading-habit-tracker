@@ -201,3 +201,12 @@ body.light-theme .book-details {
     grid-template-columns: 1fr;
   }
 }
+/* A8 (WCAG AA): details on the highlight cards use the card's own text colour
+   at full opacity; the muted colour at 0.8 opacity fell below 4.5:1 there. */
+.highlight-purple .book-details,
+.highlight-pink .book-details,
+body.light-theme .highlight-purple .book-details,
+body.light-theme .highlight-pink .book-details {
+  color: inherit !important;
+  opacity: 1;
+}

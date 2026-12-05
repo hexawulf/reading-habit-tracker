@@ -247,3 +247,5 @@
   cursor: pointer;
 }
 .demo-clear:hover { background: #0d9488; }
+/* A8 (WCAG AA): teal-500 text on the pale badge was 2.2:1 in the light theme. */
+body.light-theme .demo-badge { color: var(--teal-800); border-color: var(--teal-700); }

@@ -6,25 +6,19 @@
 // toggle, the About modal (open / attribution / Escape to close) and a mobile
 // no-horizontal-overflow check.
 //
-// Guest mode only: the CSV upload parses in memory and persists to browser
-// localStorage, never to any user account — so every test here is safe against
-// the live site too (MYBOOKS_BASE_URL).
+// Tests tagged @live are read-only (GET only) and run against the live site
+// too (npm run test:e2e:live). The upload workflow POSTs /api/upload, so it is
+// local-only since 1.4.0; the live write guard in support.mjs enforces this.
 //
 // author: 0xWulf
 // description: E2E smoke tests (chromium)
-// date modified: 2026-11-22
+// date modified: 2026-12-05
 
-import { test, expect } from '@playwright/test';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const FIXTURE_CSV = join(__dirname, 'fixtures', 'sample-goodreads.csv');
+import { test, expect, IS_LIVE, FIXTURE_CSV, VIEWS, loadDemo } from './support.mjs';
 
 // The fixture has 8 rows; 7 are on the "read" shelf (one is "to-read"), so the
 // parser keeps exactly 7 books.
 const EXPECTED_READ_BOOKS = 7;
-const IS_LIVE = Boolean(process.env.MYBOOKS_BASE_URL);
 
 // Collect page errors and >=500 responses for the whole-run assertions.
 function installErrorGuards(page, sink) {
@@ -41,7 +35,7 @@ test.describe('mybooks smoke', () => {
     installErrorGuards(page, sink);
   });
 
-  test('healthz responds cleanly', async ({ request }) => {
+  test('healthz responds cleanly', { tag: '@live' }, async ({ request }) => {
     const res = await request.get('/healthz');
     if (IS_LIVE && res.status() === 204) {
       // Production nginx edge answers /healthz directly with 204 No Content.
@@ -53,7 +47,7 @@ test.describe('mybooks smoke', () => {
     expect(body.ok).toBe(true);
   });
 
-  test('GET /api/auth/status returns isAuthenticated false for a guest', async ({ request }) => {
+  test('GET /api/auth/status returns isAuthenticated false for a guest', { tag: '@live' }, async ({ request }) => {
     // The route answers 401 with { isAuthenticated: false } when there is no
     // session (fail-closed). This status code is a behavioral invariant.
     const res = await request.get('/api/auth/status');
@@ -62,7 +56,7 @@ test.describe('mybooks smoke', () => {
     expect(body.isAuthenticated).toBe(false);
   });
 
-  test('GET /api/user/data fails closed with 401 for a guest', async ({ request }) => {
+  test('GET /api/user/data fails closed with 401 for a guest', { tag: '@live' }, async ({ request }) => {
     const res = await request.get('/api/user/data');
     expect(res.status()).toBe(401);
   });
@@ -106,25 +100,12 @@ test.describe('mybooks smoke', () => {
     await expect(totalCard.locator('.stat-value')).toHaveText(String(EXPECTED_READ_BOOKS));
   });
 
-  test('sidebar navigation across all 8 views and author drill-down', async ({ page }) => {
-    // Seed guest data first so data-dependent views render fully.
-    await page.goto('/upload');
-    await page.locator('input[type="file"]#file').setInputFiles(FIXTURE_CSV);
-    await page.getByRole('button', { name: 'Upload File' }).click();
-    await expect(page.getByRole('heading', { name: 'Reading Dashboard' })).toBeVisible();
+  test('sidebar navigation across all 9 views and author drill-down (demo data)', { tag: '@live' }, async ({ page }) => {
+    // Seed data with the client-side demo library (no upload, no POST), so
+    // data-dependent views render fully and the test is live-safe.
+    await loadDemo(page);
 
-    const views = [
-      { link: 'Dashboard', url: /\/$/, heading: 'Reading Dashboard' },
-      { link: 'Yearly Progress', url: /\/yearly-progress$/, heading: /Yearly/ },
-      { link: 'Monthly Progress', url: /\/monthly-progress$/, heading: /Monthly/ },
-      { link: 'Reading Stats', url: /\/reading-stats$/, heading: /Reading Stat/ },
-      { link: 'Recent Books', url: /\/recent-books$/, heading: /Recent/ },
-      { link: 'Top Authors', url: /\/top-authors$/, heading: /Top Authors/ },
-      { link: 'Upload Data', url: /\/upload$/, heading: /Upload/ },
-      { link: 'Data Management', url: /\/data-management$/, heading: /Data Management/ },
-    ];
-
-    for (const view of views) {
+    for (const view of VIEWS) {
       await page.getByRole('link', { name: view.link, exact: true }).click();
       await expect(page).toHaveURL(view.url);
       await expect(page.locator('h1, h2').filter({ hasText: view.heading }).first()).toBeVisible();
@@ -139,7 +120,7 @@ test.describe('mybooks smoke', () => {
     await expect(page).toHaveURL(/\/author\/.+/);
   });
 
-  test('theme toggle switches light and dark cleanly', async ({ page }) => {
+  test('theme toggle switches light and dark cleanly', { tag: '@live' }, async ({ page }) => {
     await page.goto('/');
     const toggle = page.locator('.theme-toggle-icon');
     await expect(toggle).toBeVisible();
@@ -154,7 +135,7 @@ test.describe('mybooks smoke', () => {
     expect(afterSecond).toBe(wasLight);
   });
 
-  test('About modal opens, shows attribution, and closes on Escape', async ({ page }) => {
+  test('About modal opens, shows attribution, and closes on Escape', { tag: '@live' }, async ({ page }) => {
     await page.goto('/');
     await page.locator('.about-icon').click();
 
@@ -167,7 +148,7 @@ test.describe('mybooks smoke', () => {
     await expect(modal).toHaveCount(0);
   });
 
-  test('mobile viewport (390x844) renders without horizontal overflow', async ({ page }) => {
+  test('mobile viewport (390x844) renders without horizontal overflow', { tag: '@live' }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Reading Dashboard' })).toBeVisible();

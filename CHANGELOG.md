@@ -15,6 +15,29 @@
   (case- and accent-insensitive, every word must match), a read-year filter
   and a "No books match" state with Clear filters.
 
+### Accessibility
+- Every view, the About modal and the sign-in dialog pass axe-core WCAG 2.1
+  A/AA in both themes. Contrast fixes: Recent Books header, sort and page
+  buttons use the teal accent instead of green; the Clear Data button is
+  red-700; the sign-in buttons are blue-700 (Google) and teal (username);
+  the demo badge text is darker in light mode; details on the longest /
+  shortest book cards are no longer dimmed; the Goodreads link on Upload is
+  underlined in the theme link colour.
+
+### Tests
+- E2E grew from 8 guest smoke tests to 21: malformed CSV error state, demo
+  library, 1.4.0 features, local register → upload → reload → second browser
+  → delete → logout on in-memory MongoDB, demo never saved to an account, a
+  v1.3.1 account and v1.3.1 browser storage load intact, wrong password,
+  account isolation, axe WCAG 2.1 AA in both themes and 390 px geometry
+  checks (bounding boxes and elementFromPoint hit-tests).
+- `npm run test:e2e` fails when any test is skipped or fewer than the
+  expected number ran (`e2e/assert-results.mjs`), not only on failures.
+- `npm run test:e2e:live` runs only the 12 read-only tests tagged `@live`; a
+  guard aborts and fails on any non-GET request to the live site. Before
+  1.4.0 the live suite's two guest-upload tests sent POST /api/upload to the
+  live site (guest uploads are parsed in memory and not stored).
+
 ### Fixed
 - Negative "Number of Pages" values in a CSV are read as 0 instead of
   lowering page totals.
