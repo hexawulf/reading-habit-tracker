@@ -1,11 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import './Header.css';
-import Auth from './Auth';
+// C1: the sign-in dialog's JS (and the Firebase SDK it imports) loads only
+// when it is opened. Its CSS stays eager, in the same cascade position as
+// before (Auth.css also holds a global button:hover rule).
+import './Auth.css';
 import AboutModal from './AboutModal';
 import storageService from '../services/storageService';
 import { useReadingData } from '../context/ReadingDataContext';
 import { FiInfo, FiGithub, FiUser, FiLogOut, FiSettings, FiSun, FiMoon } from 'react-icons/fi'; // Added icons
+
+const Auth = lazy(() => import('./Auth'));
 
 const Header = () => { // Removed toggleSidebar prop
   const { isDemo, clearAllData } = useReadingData();
@@ -144,7 +149,9 @@ const Header = () => { // Removed toggleSidebar prop
       {showAuthModal && !isAuthenticated && (
         <div className="auth-modal-overlay" onClick={() => setShowAuthModal(false)}>
           <div className="auth-modal" onClick={e => e.stopPropagation()}>
-            <Auth onClose={() => setShowAuthModal(false)} />
+            <Suspense fallback={<p className="auth-loading" role="status">Loading sign-in…</p>}>
+              <Auth onClose={() => setShowAuthModal(false)} />
+            </Suspense>
           </div>
         </div>
       )}
