@@ -98,7 +98,7 @@ in the database — the original file is not kept.
 |---|---|
 | **PM2** | Process manager (app name `mybooks`) |
 | **nginx** | Reverse proxy → `http://127.0.0.1:5003`, TLS termination |
-| **Host** | `piapps` homelab server |
+| **Host** | Self-hosted Linux server behind nginx (TLS) |
 | **Live URL** | `https://mybooks.piapps.dev` |
 
 ---
@@ -210,7 +210,7 @@ Open **http://localhost:3000**.
 
 The Vite dev server proxies `/api` to `VITE_API_PROXY` (default
 `http://127.0.0.1:5093`). It refuses to start if the target uses port `5003`
-(the live PM2 process on piapps) unless you set `ALLOW_PROD_PROXY=1`. Use that
+(the live PM2 process on the production host) unless you set `ALLOW_PROD_PROXY=1`. Use that
 flag only for a local API on a laptop, never in the live clone.
 
 ### Build for production
@@ -317,7 +317,7 @@ the server, the client and the GitHub Actions.
 
 ## 🚢 Deployment
 
-Production runs on `piapps` under PM2 (app `mybooks`) on `127.0.0.1:5003`, with
+Production runs under PM2 (app `mybooks`) on `127.0.0.1:5003`, with
 nginx terminating TLS in front at `https://mybooks.piapps.dev`. This is the live
 Atlas database. Do not run `npm test` or the Vite dev server against port `5003`
 in this clone (tests must use a loopback in-memory MongoDB; Vite defaults to
@@ -326,7 +326,7 @@ rebuild briefly clears `client/build` and static assets will 404 until it
 finishes.
 
 ```bash
-cd /home/zk/projects/reading-habit-tracker
+cd /path/to/your/server/clone   # the production checkout
 git pull --ff-only origin main
 npm ci --ignore-scripts
 npm rebuild bcrypt

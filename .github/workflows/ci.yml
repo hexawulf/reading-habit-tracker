@@ -82,7 +82,7 @@ jobs:
         env:
           # Non-secret placeholder web config so the SPA mounts without a real
           # Firebase project. The E2E suite is guest-only and never signs in.
-          REACT_APP_FIREBASE_API_KEY: AIzaE2E-placeholder-not-real-key
+          REACT_APP_FIREBASE_API_KEY: E2E-placeholder-not-real-key
           REACT_APP_FIREBASE_AUTH_DOMAIN: mybooks-e2e-fake.firebaseapp.com
           REACT_APP_FIREBASE_PROJECT_ID: mybooks-e2e-fake
           REACT_APP_FIREBASE_STORAGE_BUCKET: mybooks-e2e-fake.appspot.com

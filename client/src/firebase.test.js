@@ -18,7 +18,7 @@ vi.mock('@firebase/auth', () => ({
 
 // Obvious fakes — never real Firebase values.
 const FAKE = {
-  REACT_APP_FIREBASE_API_KEY: 'AIzaFAKE-apikey',
+  REACT_APP_FIREBASE_API_KEY: 'FAKE-apikey-placeholder',
   REACT_APP_FIREBASE_AUTH_DOMAIN: 'fake.firebaseapp.com',
   REACT_APP_FIREBASE_PROJECT_ID: 'fake-project',
   REACT_APP_FIREBASE_STORAGE_BUCKET: 'fake.appspot.com',

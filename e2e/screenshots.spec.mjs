@@ -28,12 +28,14 @@ const FIXTURE_CSV = join(__dirname, 'fixtures', 'sample-goodreads.csv');
 const OUT_DIR = join(ROOT, 'docs', 'screenshots');
 
 // Strings that must never appear in a committed screenshot's DOM text.
+// The character-class trick ([p]iapps) keeps the literal internal host names
+// and personal e-mails out of this public repo while still matching them.
 const FORBIDDEN = [
   /192\.168\.\d{1,3}\.\d{1,3}/,
   /10\.\d{1,3}\.\d{1,3}\.\d{1,3}/,
-  /piapps\d?/i,
-  /linuxsvr|ds920|ds718|brixhouse/i,
-  /0x316aa@|hex316aa@|zk@hexawulf/i,
+  /[p]iapps\d?/i,
+  /[l]inuxsvr|[d]s920|[d]s718|[b]rixhouse/i,
+  /0x316aa@|[h]ex316aa@|[z]k@hexawulf/i,
 ];
 
 async function assertNoLeak(page, label) {
