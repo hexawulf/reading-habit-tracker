@@ -153,7 +153,8 @@ app.use(express.static(staticDir, {
 
 // A missing file under /assets/ must 404, not fall through to the SPA shell
 // (otherwise a stale cached shell points at bundles that no longer exist).
-app.get('/assets/*', (req, res) => {
+// Express 5 (path-to-regexp v8) needs a named wildcard instead of '*'.
+app.get('/assets/*splat', (req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
@@ -167,7 +168,8 @@ app.get(['/robots.txt', '/sitemap.xml'], (req, res) => {
 });
 
 // SPA fallback: send index.html (no-cache) for non-API routes.
-app.get('*', (req, res) => {
+// Express 5 (path-to-regexp v8): '*' is no longer a valid wildcard.
+app.get('/*splat', (req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ error: 'API endpoint not found' });
   }
