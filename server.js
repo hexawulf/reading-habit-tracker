@@ -15,7 +15,8 @@ const mongoose = require('mongoose');
 const session = require('express-session');
 // connect-mongo v6 is ESM-first: the store class is a named export.
 const { MongoStore } = require('connect-mongo');
-const helmet = require('helmet');
+// helmet v8 ships ESM-style types; at runtime the CJS export is callable.
+const helmet = /** @type {any} */ (require('helmet'));
 const { initializeApp, cert, getApps } = require('firebase-admin/app');
 const path = require('path');
 
@@ -29,6 +30,8 @@ logger.info('✅ Winston logger initialized – startup check');
 // for tests does not require real credentials or call process.exit.
 function initFirebase() {
   if (getApps().length) return;
+  // Raw service-account JSON keys use snake_case; firebase-admin accepts them
+  // at runtime but its ServiceAccount type is camelCase, so cast at the call.
   const serviceAccount = {
     type: process.env.FIREBASE_TYPE,
     project_id: process.env.FIREBASE_PROJECT_ID,
@@ -43,7 +46,7 @@ function initFirebase() {
   };
 
   initializeApp({
-    credential: cert(serviceAccount)
+    credential: cert(/** @type {any} */ (serviceAccount))
   });
   logger.info('Firebase Admin initialized successfully');
 }

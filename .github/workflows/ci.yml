@@ -50,6 +50,8 @@ jobs:
         run: npm rebuild bcrypt
       - name: Lint
         run: npm run lint
+      - name: Type gate (tsc --checkJs on server + shared)
+        run: npm run typecheck
       - name: Server tests
         run: npm test
 
