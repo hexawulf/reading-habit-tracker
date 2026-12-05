@@ -45,7 +45,8 @@
   "overrides": {
     "nodemon": {
       "minimatch": "^11.0.9"
-    }
+    },
+    "websocket-driver": "^0.8.3"
   },
   "engines": {
     "node": ">=22.0.0"
