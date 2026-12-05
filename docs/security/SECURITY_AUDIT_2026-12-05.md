@@ -37,8 +37,10 @@ in-memory MongoDB on loopback (`src/safety.js` guards) and stubbed Firebase Admi
 
 ## Open items
 
-- None above Medium. The client dev-only cross-spawn exception (A2-16) expires
-  2027-06-01 and fails the CI audit gate after that date.
+- None above Medium. The client dev-only cross-spawn exception (A2-16) was
+  removed on 2026-12-05 before the 1.4.0 release: the client lockfile now has
+  cross-spawn 7.1.2, which fixes all three advisories, and the audit gate has
+  no exceptions left (root and client: 0 critical/high).
 - GAP-10 (GitHub ruleset, Dependabot alerts, private vulnerability reporting) is the
   operator's; exact `gh api --input` JSON bodies are in FINAL-REPORT.md and are never run
   by this agent.

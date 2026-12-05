@@ -12,7 +12,7 @@
     "install-client": "cd client && npm ci",
     "lint": "eslint .",
     "test": "jest",
-    "audit:gate": "node scripts/audit-gate.mjs .",
+    "audit:gate": "node scripts/audit-gate.mjs . client",
     "test:e2e": "playwright test --project=chromium && node e2e/assert-results.mjs local",
     "test:e2e:live": "node e2e/warn-live.mjs && MYBOOKS_BASE_URL=https://mybooks.piapps.dev playwright test --project=chromium --grep @live && node e2e/assert-results.mjs live",
     "typecheck": "tsc --noEmit -p tsconfig.json"

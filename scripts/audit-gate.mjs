@@ -14,21 +14,11 @@ import { join } from 'node:path';
 // Known exceptions, each justified and expiring on EXPIRY. After that date the
 // gate fails until the underlying dependency moves.
 const EXPIRY = '2027-06-01';
-const EXCEPTIONS = [
-  {
-    id: 'GHSA-ghv9-86vm-4v8m', // cross-spawn command injection (Windows only)
-    package: 'cross-spawn',
-    why: 'client ESLint stays on 9 because eslint-plugin-react 7.x does not support ESLint 10; cross-spawn 8 is ESM-only and would break eslint 9. Windows-only, dev-only.',
-  },
-  {
-    id: 'GHSA-m6qr-m48x-3xhh', package: 'cross-spawn',
-    why: 'same cross-spawn exception as GHSA-ghv9-86vm-4v8m',
-  },
-  {
-    id: 'GHSA-w3gc-668g-rf8f', package: 'cross-spawn',
-    why: 'same cross-spawn exception as GHSA-ghv9-86vm-4v8m',
-  },
-];
+// None today. The client dev-only cross-spawn exception (GHSA-ghv9-86vm-4v8m,
+// GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f) was removed in 1.4.0: cross-spawn
+// 7.1.1+ fixes all three inside eslint 9's ^7.0.6 range. A new entry needs
+// { id: 'GHSA-…', package: '<name>', why: '<reason>' } and still expires on EXPIRY.
+const EXCEPTIONS = [];
 
 const dirs = process.argv.slice(2);
 const targets = dirs.length ? dirs : ['.', 'client'];
