@@ -312,6 +312,16 @@ body.light-theme .results-summary {
   gap: 0.75rem;
 }
 
+/* In the stacked (column) filter bar the search row takes the full width,
+   not a 220px height. */
+@media (max-width: 768px) {
+  .book-search {
+    flex: 0 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
 .no-results {
   margin: 0 0 1rem;
   color: var(--current-muted);

@@ -3,7 +3,7 @@
 .to-read-page h1 { margin-bottom: 4px; }
 .pile-summary { color: var(--current-muted); margin-top: 0; }
 .pile-section { margin-top: 24px; }
-.pile-section h2 { font-size: 1.1rem; display: flex; align-items: baseline; gap: 10px; }
+.pile-section h2 { font-size: 1.1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .pile-count { font-size: 0.85rem; font-weight: 500; color: var(--current-muted); }
 .pile-list { list-style: none; padding: 0; margin: 12px 0 0; }
 .pile-item {
@@ -21,5 +21,6 @@
 .pile-pages { font-size: 0.85rem; color: var(--current-link); white-space: nowrap; }
 
 @media (max-width: 640px) {
-  .pile-item { flex-wrap: wrap; }
+  .to-read-page { padding: 16px; }
+  .pile-item { flex-direction: column; align-items: flex-start; gap: 2px; }
 }

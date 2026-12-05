@@ -115,8 +115,13 @@ export const ReadingDataProvider = ({ children }) => {
         : Array.isArray(data)
         ? data
         : readingData;
-      // A7: an upload response also carries the to-read pile.
-      const toReadToProcess = Array.isArray(data?.toRead) ? data.toRead : toRead;
+      // A7: an upload response also carries the to-read pile. A new upload
+      // without one empties the pile; re-processing the current books keeps it.
+      const toReadToProcess = Array.isArray(data?.toRead)
+        ? data.toRead
+        : data?.books || Array.isArray(data)
+        ? []
+        : toRead;
       const calculatedStats = calculateStats(booksToProcess);
       const calculatedGoalProgress = calculateGoalProgress(booksToProcess, goals);
 

@@ -41,7 +41,9 @@ const ToRead = () => {
         <div className="empty-state-panel">
           <h2>Your pile is empty</h2>
           <p>Books on your Goodreads “to-read” and “currently-reading” shelves show up here after you upload your export.</p>
-          <Link to="/upload" className="btn btn-primary">Upload your Goodreads CSV</Link>
+          <div className="empty-state-actions">
+            <Link to="/upload" className="btn btn-primary">Upload your Goodreads CSV</Link>
+          </div>
         </div>
       </div>
     );
@@ -71,7 +73,7 @@ const ToRead = () => {
               <li className="pile-item" key={`${b.title}-${i}`}>
                 <span className="pile-title">{b.title}</span>
                 <span className="pile-author">by {b.author}</span>
-                <span className="pile-pages">{b.pages > 0 ? `${b.pages} pages` : 'pages unknown'}</span>
+                <span className="pile-pages">{b.pages > 0 ? `${b.pages.toLocaleString()} pages` : 'pages unknown'}</span>
               </li>
             ))}
           </ul>
