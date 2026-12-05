@@ -33,7 +33,7 @@ const lightThemeStyles = {
 };
 
 const Dashboard = () => {
-  const { stats, readingData, loading, error } = useReadingData();
+  const { stats, readingData, loading, error, loadDemo } = useReadingData();
 
   // Determine current year as soon as the component renders so it's available
   // for other calculations
@@ -133,7 +133,10 @@ const Dashboard = () => {
         <div className="empty-state-panel">
           <h2>No reading data yet</h2>
           <p>Upload your Goodreads export CSV to see your dashboard, or try the demo library.</p>
-          <Link to="/upload" className="btn btn-primary">Upload your Goodreads CSV</Link>
+          <div className="empty-state-actions">
+            <Link to="/upload" className="btn btn-primary">Upload your Goodreads CSV</Link>
+            <button type="button" className="btn btn-secondary" onClick={loadDemo}>Try the demo library</button>
+          </div>
         </div>
       </div>
     );
@@ -205,7 +208,10 @@ const Dashboard = () => {
         <div className="empty-state-panel">
           <h2>No reading data yet</h2>
           <p>Upload your Goodreads export CSV to see your dashboard, or try the demo library.</p>
-          <Link to="/upload" className="btn btn-primary">Upload your Goodreads CSV</Link>
+          <div className="empty-state-actions">
+            <Link to="/upload" className="btn btn-primary">Upload your Goodreads CSV</Link>
+            <button type="button" className="btn btn-secondary" onClick={loadDemo}>Try the demo library</button>
+          </div>
         </div>
       )}
 

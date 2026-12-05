@@ -28,6 +28,12 @@ const storageService = {
 
   saveData: async (payload) => {
     try {
+      // A6: demo data is ephemeral and client-side only — it is never sent
+      // to the server and never written to localStorage, so it can never
+      // end up in a signed-in user's account by accident.
+      if (payload?.demo) {
+        return true;
+      }
       const readingData = Array.isArray(payload.readingData) ? payload.readingData : [];
       const { isAuthenticated } = await storageService.checkAuth();
 

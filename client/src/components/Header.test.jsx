@@ -13,6 +13,15 @@ vi.mock('../services/storageService', () => ({
   },
 }));
 
+// A6: Header reads the demo flag from the reading-data context.
+const { demoState, mockClearAllData } = vi.hoisted(() => ({
+  demoState: { value: false },
+  mockClearAllData: vi.fn(),
+}));
+vi.mock('../context/ReadingDataContext', () => ({
+  useReadingData: () => ({ isDemo: demoState.value, clearAllData: mockClearAllData }),
+}));
+
 vi.mock('./Auth', () => ({
   default: () => <div data-testid="auth-modal">Auth Modal Content</div>,
 }));
@@ -44,6 +53,20 @@ const renderHeader = () =>
       <Header />
     </MemoryRouter>
   );
+
+// A6: the demo badge renders only while the demo library is loaded.
+test('shows the Demo data badge with a Clear demo button only in demo mode', () => {
+  storageService.checkAuth.mockResolvedValue({ isAuthenticated: false, user: null });
+  demoState.value = true;
+  const first = renderHeader();
+  expect(screen.getByText('Demo data')).toBeInTheDocument();
+  fireEvent.click(screen.getByText('Clear demo'));
+  expect(mockClearAllData).toHaveBeenCalledTimes(1);
+  first.unmount();
+  demoState.value = false;
+  renderHeader();
+  expect(screen.queryByText('Demo data')).not.toBeInTheDocument();
+});
 
 // Set the mocked auth state the server would return.
 const setAuth = (isAuthenticated, user = null) => {
