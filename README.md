@@ -5,12 +5,12 @@
 **Visualize your reading life — powered by your Goodreads export.**
 
 [![Node.js](https://img.shields.io/badge/Node.js-≥22.0-339933?logo=node.js&logoColor=white)](https://nodejs.org)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://reactjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://reactjs.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://mongodb.com)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[**Live Demo →**](https://mybooks.piapps.dev)
+[**Live app →**](https://mybooks.piapps.dev) · [**Releases**](https://github.com/hexawulf/reading-habit-tracker/releases) · [**Security**](SECURITY.md)
 
 </div>
 
@@ -20,15 +20,24 @@
 
 Upload the CSV you export from Goodreads and the app turns it into a dashboard:
 totals, reading by year and month, your top authors, how your ratings break down,
-and your reading pace. You can use it signed out, or sign in with Google to save
-your data to your account and see it on another device.
+your reading pace, your pace to this year's goal and your to-read pile. You can use
+it signed out, or sign in (Google or username and password) to save your data to
+your account and see it on another device.
+
+### Try the demo
+
+No Goodreads export at hand? Open <https://mybooks.piapps.dev> and click **Try
+the demo library** on the dashboard or the Upload page. It loads a synthetic
+library of public-domain classics into your browser only: nothing is uploaded,
+no account is needed, and **Clear demo** in the header removes it again.
 
 ### Privacy
 
 Your uploaded CSV is parsed **in memory** on the server and is **never written to
-disk**. If you are signed out, nothing leaves your browser. If you sign in, only
-the parsed book list and the computed stats are stored against your user account
-in the database — the original file is not kept.
+disk**. If you are signed out, the result is sent back to your browser and
+nothing is stored on the server. If you sign in, only the parsed book list, your
+to-read pile, the computed stats and your goals are stored with your account in
+the database; the original file is not kept. **Clear Data** deletes them.
 
 ---
 
@@ -48,7 +57,8 @@ in the database — the original file is not kept.
 
 | Feature | Description |
 |---|---|
-| 📤 **Goodreads CSV Import** | Upload your library export and visualize it immediately |
+| 📤 **Goodreads CSV Import** | Upload your library export and visualize it immediately; a file that is not a Goodreads export is rejected with a clear message |
+| 🧪 **Demo Library** | Try every view with synthetic data, without an export or an account |
 | 📊 **Interactive Dashboard** | Bar and pie charts plus key-stat cards |
 | 📅 **Yearly & Monthly Progress** | Reading trends and a year-over-year comparison |
 | 👤 **Author Statistics** | Your most-read authors, with per-author book lists |
@@ -57,10 +67,11 @@ in the database — the original file is not kept.
 | 🎯 **Pace to Goal** | Year-end projection at your current pace, and how many books a week you still need |
 | 🔖 **To-Read Pile** | Your Goodreads to-read and currently-reading shelves, with book and page totals |
 | 🔎 **Book Search & Filters** | Search the book list by title or author (accent-insensitive), filter by rating and year read |
-| 🔐 **Optional Google Sign-In** | Firebase Authentication (popup flow); use it signed out too |
+| 🔐 **Optional Sign-In** | Google (Firebase popup) or username and password; use it signed out too |
 | 💾 **Per-user Storage** | Signed-in data saved in MongoDB; guests keep data in the browser |
 | 🌗 **Dark / Light Theme** | Slate surfaces with the canonical 0xWulf teal, and a light-mode toggle |
-| 📱 **Responsive Design** | Works on desktop and mobile |
+| 📱 **Responsive Design** | Works on desktop and on a 390 px phone |
+| ♿ **Accessible** | WCAG 2.1 AA colour contrast in both themes (axe-checked in E2E); every header control works from the keyboard |
 
 ---
 
@@ -69,31 +80,31 @@ in the database — the original file is not kept.
 ### Backend
 | Package | Version | Purpose |
 |---|---|---|
-| **Node.js** | ≥ 22 | Runtime |
-| **Express** | 4 | HTTP server & REST API |
+| **Node.js** | ≥ 22 (CI and releases on 24) | Runtime |
+| **Express** | 5 | HTTP server & REST API |
 | **Mongoose** | 8 | MongoDB ODM |
 | **MongoDB Atlas** | — | Cloud database (accounts & reading data) |
-| **Firebase Admin SDK** | 14 | Server-side Google ID-token verification (modular SDK) |
-| **express-session + connect-mongo** | — | Sessions stored in MongoDB |
-| **multer** | 1.4 (lts) | CSV upload, in-memory, 5 MB cap, CSV-only |
-| **csv-parser** | 3 | Streaming Goodreads CSV parsing |
+| **Firebase Admin SDK** | 14 | Server-side Google ID-token verification, with revocation check |
+| **express-session + connect-mongo** | 6 | Sessions stored in MongoDB (14-day TTL) |
+| **multer** | 2 | CSV upload, in memory, 5 MB cap, CSV only |
+| **csv-parser** | 3 | Streaming Goodreads CSV parsing (header check, 100 000-row cap) |
 | **dayjs** | 1 | Flexible date parsing |
-| **bcrypt** | 6 | Password hashing for local accounts (cost 10) |
+| **bcrypt** | 6 | Password hashing for local accounts (cost 12) |
 | **helmet** | 8 | Security headers / CSP |
-| **express-rate-limit** | 8 | Upload rate limiting (10 / 15 min / IP) |
+| **express-rate-limit** | 8 | Sign-in (20 / 15 min / IP) and upload (10 / 15 min / IP) limits |
 | **winston** | 3 | Structured JSON logging |
 
 ### Frontend
 | Package | Version | Purpose |
 |---|---|---|
-| **React** | 18 | UI framework |
-| **Vite** | 6 | Build tool and dev server |
+| **React** | 19 | UI framework |
+| **Vite** | 6 | Build tool and dev server; chart pages and sign-in load as separate chunks |
 | **React Router** | 7 | Client-side routing / SPA navigation |
-| **Recharts** | 2 | Bar and pie charts |
-| **Firebase SDK** | `@firebase/app` + `@firebase/auth` | Client-side Google Sign-In (popup, modular SDK) |
-| **react-icons** | 4 | Icon set |
+| **Recharts** | 3 | Bar, line and pie charts |
+| **Firebase SDK** | `@firebase/app` + `@firebase/auth` | Client-side Google Sign-In (popup, modular SDK), loaded when the sign-in dialog opens |
+| **react-icons** | 5 | Icon set |
 | **Vitest + Testing Library** | — | Component tests (jsdom) |
-| **Playwright** | 1.65 | End-to-end smoke tests (Chromium) |
+| **Playwright + axe-core** | 1.65 / 4.14 | End-to-end and accessibility tests (Chromium) |
 | **Custom CSS** | — | Slate + canonical teal (`#14B8A6` / `#0D9488` / `#0F766E`) |
 
 ### Infrastructure
@@ -192,11 +203,9 @@ npm run install-client
 
 # 3. Configure the server environment
 cp .env.example .env
-# Edit .env: MONGO_URI, SESSION_SECRET, and the Firebase Admin values
-
-# 4. Configure the client Firebase web config
-# Create client/.env with the six REACT_APP_FIREBASE_* values
-# (see "Environment Variables" below)
+# Edit .env: MONGO_URI, SESSION_SECRET, the Firebase Admin values and the
+# six FIREBASE_WEB_* values (see "Environment Variables" below). The client
+# needs no env file: it reads its Firebase web config from /config.json.
 ```
 
 ### Run (two terminals)
@@ -234,9 +243,11 @@ npm start          # serves the built SPA + API on PORT (default 5003)
 | `npm run build` | Build the client (`cd client && npm run build`) |
 | `npm start` | Start the API server (`node server.js`) |
 | `npm run lint` | ESLint over the server code |
-| `npm test` | Server tests (Jest + supertest) |
-| `npm run test:e2e` | Playwright E2E smoke suite against a local in-memory server |
-| `npm run test:e2e:live` | Playwright E2E smoke suite against live `https://mybooks.piapps.dev` (prints a guest-only warning) |
+| `npm run typecheck` | `tsc --checkJs` type gate over the server and `shared/` |
+| `npm run audit:gate` | Fails on any high or critical `npm audit` advisory (root + client) |
+| `npm test` | Server tests (Jest + supertest, in-memory MongoDB) |
+| `npm run test:e2e` | Full Playwright E2E suite against a local in-memory server, then `e2e/assert-results.mjs` |
+| `npm run test:e2e:live` | Read-only `@live` subset against `https://mybooks.piapps.dev` (prints a guest-only warning) |
 
 ### Client (`client/package.json`)
 | Script | Does |
@@ -251,7 +262,7 @@ npm start          # serves the built SPA + API on PORT (default 5003)
 
 ## 🔐 Environment Variables
 
-Copy `.env.example` to `.env` for the server. **Never commit `.env` or `client/.env`.**
+Copy `.env.example` to `.env` for the server. **Never commit `.env`.**
 
 ### Server (`.env`)
 | Variable | Description |
@@ -273,93 +284,151 @@ Copy `.env.example` to `.env` for the server. **Never commit `.env` or `client/.
 | `FIREBASE_AUTH_PROVIDER_X509_CERT_URL` | Firebase cert URL |
 | `FIREBASE_CLIENT_X509_CERT_URL` | Firebase client cert URL |
 
-### Client (`client/.env`)
-The client build reads these names. Vite's `envPrefix` allows the `REACT_APP_`
-prefix, so the names did not change when the client moved to Vite.
+### Runtime Firebase web config (`FIREBASE_WEB_*`)
+The client is built **without** any Firebase values, so one release build works
+for every deployment. At start-up the browser fetches `GET /config.json`, which
+the server fills from these variables in `.env`. They are the public web config
+of your Firebase project (they identify the project; they are not secrets), but
+keep them out of git like the rest of `.env`. If they are missing, the app still
+runs: guest use and username sign-in work, and the Google button shows an error.
+A build-time fallback (`REACT_APP_FIREBASE_*` in `client/.env`) is still read,
+but `/config.json` wins for every key it provides.
 
 | Variable |
 |---|
-| `REACT_APP_FIREBASE_API_KEY` |
-| `REACT_APP_FIREBASE_AUTH_DOMAIN` |
-| `REACT_APP_FIREBASE_PROJECT_ID` |
-| `REACT_APP_FIREBASE_STORAGE_BUCKET` |
-| `REACT_APP_FIREBASE_MESSAGING_SENDER_ID` |
-| `REACT_APP_FIREBASE_APP_ID` |
+| `FIREBASE_WEB_API_KEY` |
+| `FIREBASE_WEB_AUTH_DOMAIN` |
+| `FIREBASE_WEB_PROJECT_ID` |
+| `FIREBASE_WEB_STORAGE_BUCKET` |
+| `FIREBASE_WEB_MESSAGING_SENDER_ID` |
+| `FIREBASE_WEB_APP_ID` |
 
 ---
 
 ## 🧪 Testing
 
 ```bash
-npm test                 # server: Jest + supertest (API, auth, static, CSP)
-cd client && npm test    # client: Vitest + jsdom (Header, Sidebar, Dashboard,
-                         #         TopAuthors, firebase config)
-npm run test:e2e         # E2E: Playwright (Chromium) against a local server
-                         #      booted on an in-memory MongoDB
+npm test                 # server: Jest + supertest (API, auth, hardening, CSV,
+                         #         release/E2E/version contracts)
+cd client && npm test    # client: Vitest + jsdom + Testing Library
+npm run test:e2e         # E2E: Playwright (Chromium) against the production
+                         #      build on a local in-memory MongoDB
 ```
 
-The E2E suite covers the health check, fail-closed API behaviour, the guest CSV
-upload workflow with `localStorage` persistence across a reload, sidebar
-navigation across all eight views plus author drill-down, the theme toggle, the
-About modal (open, attribution, close on Escape) and a mobile no-overflow check,
-asserting zero page errors and zero `>=500` responses.
+`npm run test:e2e` runs every spec, then `e2e/assert-results.mjs` reads the JSON
+report (`playwright-report/e2e-results.json`) and fails the run on any skipped,
+failed or flaky test, or when fewer tests passed than expected. A green E2E run
+cannot come from skipped tests.
+
+The suite covers guest upload and the to-read pile, the demo library, search,
+filters and pace to goal, rejection of a non-Goodreads CSV, local sign-up, login,
+logout and account data, a seeded 1.3.1 account that still signs in, axe WCAG 2.1
+AA scans of every view in both themes, a 390 px layout check, keyboard use of the
+header and the lazy-loading of the sign-in and chart code.
+
+**Live checks.** `npm run test:e2e:live` runs only the tests tagged `@live`
+against the live site. They are read-only: in live mode every non-GET browser
+request is aborted and fails the test, and the API request context refuses
+writes (self-test: `e2e/live-guard.spec.mjs`). Never point the full suite at a
+live site.
 
 ## 🤖 CI
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`,
 on Node 24 (GitHub Actions are SHA-pinned):
 
-- **server**: `npm ci --ignore-scripts` → `npm rebuild bcrypt` → `npm run lint` → `npm test`
-- **client**: `npm ci` → `npm run lint` → `npm test` → `npm run build`
-- **e2e**: server `npm ci --ignore-scripts` + client `npm ci` + build → install Chromium → `npm run test:e2e`
+- **audit**: vulnerability gate, root + client, fails on high or critical
+- **server**: `npm ci --ignore-scripts` → `npm rebuild bcrypt` → lint → type gate → `npm test`
+- **client**: `npm ci` → lint → `npm test` → `npm run build`
+- **e2e**: install + build (no Firebase env) → Chromium → `npm run test:e2e`
+- **release-dry-run**: the release asset steps (tarball, SBOMs, `SHA256SUMS`) on every PR
+- **prod-install-smoke**: unpacks the tarball, `npm ci --omit=dev`, boots the server in production mode
 
 Dependabot (`.github/dependabot.yml`) opens weekly grouped minor/patch PRs for
 the server, the client and the GitHub Actions.
 
 ---
 
+## 📦 Releases and verification
+
+A `v*` tag runs `.github/workflows/release.yml`. Every gate (audit, lint, type
+gate, Jest, Vitest, build, the full E2E suite, tag = `package.json` version) runs
+**before** anything is published. Each GitHub release has:
+
+| Asset | What it is |
+|---|---|
+| `reading-habit-tracker-vX.Y.Z.tar.gz` | Server sources + the built client (no tests, no `node_modules`, no `.env`, no source maps) |
+| `reading-habit-tracker-vX.Y.Z-sbom-root.cdx.json` | CycloneDX SBOM of the server dependencies |
+| `reading-habit-tracker-vX.Y.Z-sbom-client.cdx.json` | CycloneDX SBOM of the client dependencies |
+| `SHA256SUMS` | Checksums of the three files above |
+
+All assets carry a GitHub build-provenance attestation. Verify before you deploy:
+
+```bash
+V=v1.4.0
+gh release download "$V" --repo hexawulf/reading-habit-tracker --dir "rht-$V"
+cd "rht-$V"
+sha256sum -c SHA256SUMS
+gh attestation verify "reading-habit-tracker-$V.tar.gz" --repo hexawulf/reading-habit-tracker
+cd ..
+```
+
+Both checks must pass (`OK` for every file, and `Verification succeeded!`).
+
+---
+
 ## 🚢 Deployment
 
-Production runs under PM2 (app `mybooks`) on `127.0.0.1:5003`, with
-nginx terminating TLS in front at `https://mybooks.piapps.dev`. This is the live
-Atlas database. Do not run `npm test` or the Vite dev server against port `5003`
-in this clone (tests must use a loopback in-memory MongoDB; Vite defaults to
-`:5093` and refuses `:5003`). `npm run build` sets `emptyOutDir: true`, so a
-rebuild briefly clears `client/build` and static assets will 404 until it
-finishes.
+Production runs under PM2 (app `mybooks`, see `ecosystem.config.js`) on
+`127.0.0.1:5003`, with nginx terminating TLS in front. Deploy a verified release
+tarball, not a working tree. Do not run `npm test` or the Vite dev server
+against port `5003` (tests use a loopback in-memory MongoDB; Vite defaults to
+`:5093` and refuses `:5003`).
 
 ```bash
-cd /path/to/your/server/clone   # the production checkout
-git pull --ff-only origin main
-npm ci --ignore-scripts
+# 1. Unpack the verified tarball into a new directory next to the current one
+APP=/path/to/apps/mybooks              # the current deploy directory
+NEW="$APP-$V"
+mkdir "$NEW"
+tar -xzf "rht-$V/reading-habit-tracker-$V.tar.gz" -C "$NEW"
+
+# 2. Lean production install (the client is already built)
+cd "$NEW"
+npm ci --omit=dev --ignore-scripts
 npm rebuild bcrypt
-npm run install-client
-npm run build     # Vite build into client/build (briefly clears that dir)
-pm2 restart mybooks
+cp "$APP/.env" .env && chmod 600 .env     # same settings as the current release
+mkdir -p logs
+
+# 3. Switch, keeping the old directory for rollback
+mv "$APP" "$APP-previous" && mv "$NEW" "$APP"
+cd "$APP" && pm2 restart mybooks --update-env
 ```
 
-Post-deploy check (run locally on the host):
+Post-deploy check (on the host):
 
 ```bash
-curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5003/            # 200
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5003/healthz       # 200
+curl -sS http://127.0.0.1:5003/config.json | head -c 80; echo                # Firebase web config
 curl -sSI http://127.0.0.1:5003/ | grep -i '^cache-control'                  # no-cache
-A=$(grep -oE '/assets/[^"]+\.js' client/build/index.html | head -1)
-curl -sSI "http://127.0.0.1:5003$A" | grep -i '^cache-control'               # immutable
 curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5003/assets/nope.js  # 404
 ```
+
+Rollback: `mv "$APP" "$APP-$V-bad" && mv "$APP-previous" "$APP" && cd "$APP" && pm2 restart mybooks`.
 
 ---
 
 ## 🔒 Security Notes
 
-- **Secrets** live in `.env` / `client/.env` (gitignored); never commit them.
-- **Uploads** are capped at 5 MB, CSV only, parsed in memory, never stored on disk.
-- **Rate limit**: 10 uploads per 15 minutes per IP.
+- **Secrets** live in `.env` (gitignored); never commit it.
+- **Uploads** are capped at 5 MB and 100 000 rows, CSV only, parsed in memory, never stored on disk.
+- **Rate limits** per IP: sign-in routes 20 per 15 minutes, uploads 10 per 15 minutes.
+- **Cross-site requests**: state-changing requests from a foreign `Origin` get a 403.
 - **Sessions** are stored in MongoDB (14-day TTL); cookies are `httpOnly`,
   `sameSite`, and `secure` in production.
-- **Passwords** are hashed with bcrypt (cost 10).
+- **Passwords** are hashed with bcrypt (cost 12).
 - **Headers**: helmet sets a Content-Security-Policy; `x-powered-by` is off.
-- Run `npm audit` regularly.
+- CI fails on high or critical `npm audit` advisories. The full list of controls and
+  the latest audit are in [SECURITY.md](SECURITY.md).
 
 ---
 
