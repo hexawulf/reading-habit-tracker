@@ -63,10 +63,9 @@ describe('A7 parser: to-read pile extraction', () => {
     }
   });
 
-  test('a CSV without an Exclusive Shelf column yields no books and no pile', async () => {
-    const { books, toRead } = await parseGoodreadsFull(Buffer.from('Title,Author\nA,B\n'));
-    expect(books).toEqual([]);
-    expect(toRead).toEqual([]);
+  test('a CSV without an Exclusive Shelf column is rejected (A8 header check)', async () => {
+    await expect(parseGoodreadsFull(Buffer.from('Title,Author\nA,B\n')))
+      .rejects.toThrow('Not a Goodreads export: missing column(s) Exclusive Shelf');
   });
 
   test('parseGoodreadsBuffer (pre-1.4.0 API) still returns only the read shelf', async () => {

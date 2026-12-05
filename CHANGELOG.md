@@ -18,6 +18,9 @@
 ### Fixed
 - Negative "Number of Pages" values in a CSV are read as 0 instead of
   lowering page totals.
+- A CSV that is not a Goodreads export (no `Title` / `Exclusive Shelf`
+  column, or an empty file) is rejected with "Not a Goodreads export: …"
+  instead of being accepted as an empty library.
 
 ## [1.3.1] - 2026-11-29
 
