@@ -24,6 +24,7 @@ const DB_SUITES = [
   'security-hotfix.test.js',
   'hardening.test.js',
   'static.test.js',
+  'connect-mongo-upgrade.test.js',
 ];
 
 const testPath = expect.getState().testPath || '';

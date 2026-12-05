@@ -6,7 +6,8 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const session = require('express-session');
-const MongoStore = require('connect-mongo');
+// connect-mongo v6 is ESM-first: the store class is a named export.
+const { MongoStore } = require('connect-mongo');
 const helmet = require('helmet');
 const { initializeApp, cert, getApps } = require('firebase-admin/app');
 const path = require('path');
