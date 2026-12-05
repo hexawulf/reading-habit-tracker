@@ -1,6 +1,7 @@
 // client/src/pages/RecentBooks.js
 import React, { useState } from 'react';
 import { useReadingData } from '../context/ReadingDataContext';
+import { filterBooks, readYears } from '../lib/bookFilters';
 import './RecentBooks.css';
 
 const RecentBooks = () => {
@@ -8,6 +9,9 @@ const RecentBooks = () => {
   const [sortBy, setSortBy] = useState('dateRead');
   const [sortOrder, setSortOrder] = useState('desc');
   const [filterRating, setFilterRating] = useState(0);
+  // A7 feature 3: text search and a read-year filter.
+  const [query, setQuery] = useState('');
+  const [filterYear, setFilterYear] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const booksPerPage = 10;
 
@@ -38,10 +42,11 @@ const RecentBooks = () => {
     );
   }
 
-  // Filter books by rating
-  const filteredBooks = filterRating > 0
-    ? readingData.filter(book => book.myRating >= filterRating)
-    : readingData;
+  // Filter books by search text, rating and year (A7 feature 3)
+  const filteredBooks = filterBooks(readingData, { query, minRating: filterRating, year: filterYear });
+  const years = readYears(readingData);
+  // Any filter change starts again on page 1.
+  const onFilter = (setter) => (value) => { setter(value); setCurrentPage(1); };
 
   // Sort books
   const sortedBooks = [...filteredBooks].sort((a, b) => {
@@ -82,6 +87,17 @@ const RecentBooks = () => {
       <h1>Recently Read Books</h1>
       
       <div className="filters-bar">
+        <div className="book-search">
+          <label htmlFor="book-search">Search:</label>
+          <input
+            id="book-search"
+            type="search"
+            placeholder="Title or author"
+            value={query}
+            onChange={(e) => onFilter(setQuery)(e.target.value)}
+          />
+        </div>
+
         <div className="sort-controls">
           <label htmlFor="sort-by">Sort by:</label>
           <select 
@@ -109,7 +125,7 @@ const RecentBooks = () => {
           <select
             id="filter-rating"
             value={filterRating}
-            onChange={(e) => setFilterRating(parseInt(e.target.value))}
+            onChange={(e) => onFilter(setFilterRating)(parseInt(e.target.value, 10))}
           >
             <option value="0">All Ratings</option>
             <option value="1">1+ Stars</option>
@@ -119,7 +135,29 @@ const RecentBooks = () => {
             <option value="5">5 Stars</option>
           </select>
         </div>
+
+        <div className="rating-filter">
+          <label htmlFor="filter-year">Year:</label>
+          <select
+            id="filter-year"
+            value={filterYear}
+            onChange={(e) => onFilter(setFilterYear)(e.target.value)}
+          >
+            <option value="">All Years</option>
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
+            <option value="none">No date</option>
+          </select>
+        </div>
       </div>
+
+      {sortedBooks.length === 0 && (
+        <p className="no-results" role="status">
+          No books match these filters.{' '}
+          <button type="button" className="link-button" onClick={() => { setQuery(''); setFilterRating(0); setFilterYear(''); setCurrentPage(1); }}>
+            Clear filters
+          </button>
+        </p>
+      )}
       
       <div className="books-table-container">
         <table className="books-table">
@@ -195,7 +233,7 @@ const RecentBooks = () => {
         
         <button 
           onClick={() => paginate(currentPage + 1)} 
-          disabled={currentPage === totalPages}
+          disabled={currentPage >= totalPages}
           className="page-btn"
         >
           Next
@@ -203,7 +241,9 @@ const RecentBooks = () => {
       </div>
       
       <div className="results-summary">
-        Showing {indexOfFirstBook + 1}-{Math.min(indexOfLastBook, sortedBooks.length)} of {sortedBooks.length} books
+        {sortedBooks.length === 0
+          ? `Showing 0 of ${readingData.length} books`
+          : `Showing ${indexOfFirstBook + 1}-${Math.min(indexOfLastBook, sortedBooks.length)} of ${sortedBooks.length} books`}
       </div>
     </div>
   );

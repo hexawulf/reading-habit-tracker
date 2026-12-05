@@ -133,4 +133,34 @@ function calculateGoalProgress(books, goals, now = new Date()) {
   };
 }
 
-module.exports = { generateStats, calculateGoalProgress, averageRating };
+// A7 feature 1: pace-to-goal projection for the current year. Given the books
+// read so far this year, project the year-end total at the current pace and
+// say whether the yearly goal is on track; also the per-day rate still needed.
+function calculatePaceToGoal(books, goals, now = new Date()) {
+  const target = goals && goals.yearly > 0 ? goals.yearly : 52;
+  const year = now.getFullYear();
+  const start = new Date(year, 0, 1);
+  const daysTotal = Math.round((new Date(year, 11, 31).getTime() - start.getTime()) / 86400000) + 1;
+  const daysElapsed = Math.min(daysTotal, Math.max(1, Math.floor((now.getTime() - start.getTime()) / 86400000) + 1));
+  const list = Array.isArray(books) ? books : [];
+  const booksThisYear = list.filter((b) => {
+    const d = toDate(b.dateRead);
+    return d && d.getFullYear() === year;
+  }).length;
+  const projected = booksThisYear * (daysTotal / daysElapsed);
+  const remaining = Math.max(0, target - booksThisYear);
+  const daysLeft = Math.max(1, daysTotal - daysElapsed + 1);
+  return {
+    year,
+    booksThisYear,
+    target,
+    daysElapsed,
+    daysTotal,
+    projected: Math.round(projected * 10) / 10,
+    onTrack: projected >= target,
+    remaining,
+    perDayNeeded: Math.round((remaining / daysLeft) * 100) / 100
+  };
+}
+
+module.exports = { generateStats, calculateGoalProgress, calculatePaceToGoal, averageRating };

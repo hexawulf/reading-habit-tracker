@@ -15,6 +15,7 @@ import Dashboard from './pages/Dashboard';
 import YearlyProgress from './pages/YearlyProgress';
 import MonthlyProgress from './pages/MonthlyProgress';
 import RecentBooks from './pages/RecentBooks';
+import ToRead from './pages/ToRead';
 import TopAuthors from './pages/TopAuthors';
 import ReadingStats from './pages/ReadingStats';
 import DataManagement from './pages/DataManagement';
@@ -42,6 +43,7 @@ function App() {
               <Route path="/monthly-progress" element={<MonthlyProgress />} />
               <Route path="/yearly-progress" element={<YearlyProgress />} />
               <Route path="/recent-books" element={<RecentBooks />} />
+              <Route path="/to-read" element={<ToRead />} />
               <Route path="/top-authors" element={<TopAuthors />} />
               <Route path="/data-management" element={<DataManagement />} />
               <Route path="/upload" element={<FileUpload />} />

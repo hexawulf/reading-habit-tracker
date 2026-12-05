@@ -50,9 +50,9 @@ const FileUpload = () => {
       }
 
       if (payload?.data) {
-        const { books, stats } = payload.data;
-        // Process and store the received books and stats
-        await processReadingData({ books: books || [], stats: stats || {} });
+        const { books, stats, toRead } = payload.data;
+        // Process and store the received books, stats and to-read pile (A7)
+        await processReadingData({ books: books || [], stats: stats || {}, toRead: toRead || [] });
         navigate('/');
       } else {
         throw new Error('Invalid response format from server');

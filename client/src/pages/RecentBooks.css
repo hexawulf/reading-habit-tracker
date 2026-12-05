@@ -284,3 +284,55 @@ body.light-theme .results-summary {
     padding: 0.25rem 0.5rem;
   }
 }
+/* A7 feature 3: search box, empty result. Theme-aware via --current-* vars. */
+.book-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 220px;
+}
+
+.book-search label {
+  color: var(--current-text);
+}
+
+.book-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--current-border);
+  border-radius: 4px;
+  background-color: var(--current-background);
+  color: var(--current-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.filters-bar {
+  gap: 0.75rem;
+}
+
+/* In the stacked (column) filter bar the search row takes the full width,
+   not a 220px height. */
+@media (max-width: 768px) {
+  .book-search {
+    flex: 0 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.no-results {
+  margin: 0 0 1rem;
+  color: var(--current-muted);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--current-link);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}

@@ -64,6 +64,8 @@ export const ReadingDataProvider = ({ children }) => {
   // A6: true while the built-in demo library is shown. Demo data is
   // client-side only and never persisted or sent to the server.
   const [isDemo, setIsDemo] = useState(false);
+  // A7: the to-read pile (to-read / currently-reading shelves).
+  const [toRead, setToRead] = useState([]);
 
   useEffect(() => {
     const loadLocalData = async () => {
@@ -81,6 +83,10 @@ export const ReadingDataProvider = ({ children }) => {
           ? { yearly: saved.goals.yearly, monthly: saved.goals.monthly }
           : { yearly: 52, monthly: 4 };
         setGoals(savedGoals);
+
+        if (Array.isArray(saved?.toRead)) {
+          setToRead(saved.toRead);
+        }
 
         if (books.length > 0) {
           const freshStats = calculateStats(books);
@@ -109,16 +115,25 @@ export const ReadingDataProvider = ({ children }) => {
         : Array.isArray(data)
         ? data
         : readingData;
+      // A7: an upload response also carries the to-read pile. A new upload
+      // without one empties the pile; re-processing the current books keeps it.
+      const toReadToProcess = Array.isArray(data?.toRead)
+        ? data.toRead
+        : data?.books || Array.isArray(data)
+        ? []
+        : toRead;
       const calculatedStats = calculateStats(booksToProcess);
       const calculatedGoalProgress = calculateGoalProgress(booksToProcess, goals);
 
       setReadingData(booksToProcess);
+      setToRead(toReadToProcess);
       setStats(calculatedStats);
       setGoalProgress(calculatedGoalProgress);
       setIsDemo(false);
 
       storageService.saveData({
         readingData: booksToProcess,
+        toRead: toReadToProcess,
         stats: calculatedStats,
         goalProgress: calculatedGoalProgress,
         demo: false
@@ -140,12 +155,13 @@ export const ReadingDataProvider = ({ children }) => {
 
     // Persist the goals so they survive a reload (RH-09). While the demo is
     // loaded, saveData's demo guard keeps the books out of any account.
-    storageService.saveData({ readingData, stats, goalProgress: newGoalProgress, demo: isDemo });
+    storageService.saveData({ readingData, toRead, stats, goalProgress: newGoalProgress, demo: isDemo });
   };
 
   const clearAllData = () => {
     storageService.clearData();
     setReadingData([]);
+    setToRead([]);
     setStats({ ...EMPTY_STATS });
     setGoalProgress({ ...EMPTY_GOAL_PROGRESS });
     setIsDemo(false);
@@ -161,6 +177,7 @@ export const ReadingDataProvider = ({ children }) => {
       const books = await res.json();
       if (!Array.isArray(books) || books.length === 0) throw new Error('Demo library is empty');
       setReadingData(books);
+      setToRead([]); // the demo library has no pile
       setStats(calculateStats(books));
       setGoalProgress(calculateGoalProgress(books, goals));
       setIsDemo(true);
@@ -174,6 +191,7 @@ export const ReadingDataProvider = ({ children }) => {
 
   const contextValue = {
     readingData,
+    toRead,
     stats,
     loading,
     error,

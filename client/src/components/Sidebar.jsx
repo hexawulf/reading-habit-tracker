@@ -8,6 +8,7 @@ import {
   FiCalendar,
   FiBarChart2,
   FiBookOpen,
+  FiBookmark,
   FiUsers,
   FiSettings,
   FiUploadCloud // Added for Upload
@@ -20,6 +21,7 @@ const navItems = [
   { to: "/monthly-progress", title: "Monthly Progress", icon: <FiCalendar /> },
   { to: "/reading-stats", title: "Reading Stats", icon: <FiBarChart2 /> },
   { to: "/recent-books", title: "Recent Books", icon: <FiBookOpen /> },
+  { to: "/to-read", title: "To-Read Pile", icon: <FiBookmark /> },
   { to: "/top-authors", title: "Top Authors", icon: <FiUsers /> },
   { to: "/upload", title: "Upload Data", icon: <FiUploadCloud /> }, // Link to upload page
   { to: "/data-management", title: "Data Management", icon: <FiSettings /> },

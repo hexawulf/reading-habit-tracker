@@ -54,6 +54,9 @@ in the database — the original file is not kept.
 | 👤 **Author Statistics** | Your most-read authors, with per-author book lists |
 | ⭐ **Rating Distribution** | How your ratings spread across your library |
 | 🏃 **Reading Pace** | Books/month and pages/day from real date ranges |
+| 🎯 **Pace to Goal** | Year-end projection at your current pace, and how many books a week you still need |
+| 🔖 **To-Read Pile** | Your Goodreads to-read and currently-reading shelves, with book and page totals |
+| 🔎 **Book Search & Filters** | Search the book list by title or author (accent-insensitive), filter by rating and year read |
 | 🔐 **Optional Google Sign-In** | Firebase Authentication (popup flow); use it signed out too |
 | 💾 **Per-user Storage** | Signed-in data saved in MongoDB; guests keep data in the browser |
 | 🌗 **Dark / Light Theme** | Slate surfaces with the canonical 0xWulf teal, and a light-mode toggle |

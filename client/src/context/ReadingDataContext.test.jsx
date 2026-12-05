@@ -56,6 +56,20 @@ describe('ReadingDataContext demo (A6)', () => {
     expect(result.current.readingData[0].title).toBe('Real Book');
   });
 
+  test('A7: an upload sets the pile; a later upload without a pile empties it', async () => {
+    const { result } = renderHook(() => useReadingData(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const pile = [{ title: 'Middlemarch', author: 'George Eliot', pages: 880, shelf: 'to-read' }];
+    act(() => { result.current.processReadingData({ books: DEMO, toRead: pile }); });
+    expect(result.current.toRead).toEqual(pile);
+    act(() => { result.current.processReadingData({ books: DEMO }); });
+    expect(result.current.toRead).toEqual([]);
+    // Re-processing the current books (no new upload) keeps the pile.
+    act(() => { result.current.processReadingData({ books: DEMO, toRead: pile }); });
+    act(() => { result.current.processReadingData(); });
+    expect(result.current.toRead).toEqual(pile);
+  });
+
   test('clearAllData resets the demo flag and the data', async () => {
     const { result } = renderHook(() => useReadingData(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
