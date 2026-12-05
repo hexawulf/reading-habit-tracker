@@ -223,3 +223,27 @@
     max-height: 24px;
   }
 }
+/* A6 demo badge: shown in the header while the demo library is loaded. */
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.15);
+  border: 1px solid #14b8a6;
+  color: #14b8a6;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.demo-clear {
+  border: none;
+  background: #14b8a6;
+  color: #06231f;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.demo-clear:hover { background: #0d9488; }

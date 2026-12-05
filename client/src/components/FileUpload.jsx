@@ -4,7 +4,7 @@ import './FileUpload.css';
 import { useReadingData } from '../context/ReadingDataContext';
 
 const FileUpload = () => {
-  const { processReadingData } = useReadingData();
+  const { processReadingData, loadDemo } = useReadingData();
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -102,6 +102,9 @@ const FileUpload = () => {
             {uploading ? 'Uploading...' : 'Upload File'}
           </button>
         </form>
+        <div className="demo-cta">
+          <p>No Goodreads export handy? <button type="button" className="btn btn-secondary" onClick={async () => { await loadDemo(); navigate('/'); }}>Try the demo library</button></p>
+        </div>
       </div>
 
       <div className="instructions-card">

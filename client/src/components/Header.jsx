@@ -4,9 +4,11 @@ import './Header.css';
 import Auth from './Auth';
 import AboutModal from './AboutModal';
 import storageService from '../services/storageService';
+import { useReadingData } from '../context/ReadingDataContext';
 import { FiInfo, FiGithub, FiUser, FiLogOut, FiSettings, FiSun, FiMoon } from 'react-icons/fi'; // Added icons
 
 const Header = () => { // Removed toggleSidebar prop
+  const { isDemo, clearAllData } = useReadingData();
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
@@ -84,6 +86,12 @@ const Header = () => { // Removed toggleSidebar prop
         </Link>
         
         <nav className="header-nav-items"> {/* Renamed class for clarity */}
+          {isDemo && (
+            <span className="demo-badge" title="You are viewing built-in demo data. It is not saved anywhere.">
+              Demo data
+              <button type="button" className="demo-clear" onClick={clearAllData}>Clear demo</button>
+            </span>
+          )}
           <span 
             className="nav-link about-icon" 
             onClick={toggleAboutModal} 

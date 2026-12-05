@@ -412,3 +412,12 @@ body.light-theme .empty-state-panel {
   background-color: var(--light-card-background);
   border-color: var(--light-border);
 }
+
+/* A6: empty-state action row (upload CTA + demo). */
+.empty-state-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}

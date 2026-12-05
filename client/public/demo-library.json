@@ -1,0 +1,1038 @@
+[
+  {
+    "title": "Journey to the Center of the Earth (demo)",
+    "author": "Jules Verne",
+    "myRating": 3,
+    "pages": 137,
+    "dateRead": "2023-01-14"
+  },
+  {
+    "title": "The Metamorphosis (demo)",
+    "author": "Franz Kafka",
+    "myRating": 5,
+    "pages": 211,
+    "dateRead": "2023-01-23"
+  },
+  {
+    "title": "The Master and Margarita (demo)",
+    "author": "Mikhail Bulgakov",
+    "myRating": 5,
+    "pages": 592,
+    "dateRead": "2023-02-05"
+  },
+  {
+    "title": "The Martian (demo)",
+    "author": "Andy Weir",
+    "myRating": 5,
+    "pages": 517,
+    "dateRead": "2023-02-12"
+  },
+  {
+    "title": "2001: A Space Odyssey (demo)",
+    "author": "Arthur C. Clarke",
+    "myRating": 2,
+    "pages": 763,
+    "dateRead": "2023-02-16"
+  },
+  {
+    "title": "Outliers (demo)",
+    "author": "Malcolm Gladwell",
+    "myRating": 2,
+    "pages": 709,
+    "dateRead": "2023-02-20"
+  },
+  {
+    "title": "Brave New World (demo)",
+    "author": "Aldous Huxley",
+    "myRating": 4,
+    "pages": 370,
+    "dateRead": "2023-03-01"
+  },
+  {
+    "title": "The Time Machine (demo)",
+    "author": "H.G. Wells",
+    "myRating": 2,
+    "pages": 523,
+    "dateRead": "2023-03-06"
+  },
+  {
+    "title": "A Study in Scarlet (demo)",
+    "author": "Arthur Conan Doyle",
+    "myRating": 2,
+    "pages": 547,
+    "dateRead": "2023-03-17"
+  },
+  {
+    "title": "Animal Farm (demo)",
+    "author": "George Orwell",
+    "myRating": 5,
+    "pages": 271,
+    "dateRead": "2023-03-20"
+  },
+  {
+    "title": "Cryptonomicon (demo)",
+    "author": "Neal Stephenson",
+    "myRating": 4,
+    "pages": 431,
+    "dateRead": "2023-03-27"
+  },
+  {
+    "title": "The Time Machine (demo)",
+    "author": "H.G. Wells",
+    "myRating": 2,
+    "pages": 557,
+    "dateRead": "2023-04-17"
+  },
+  {
+    "title": "The Stranger (demo)",
+    "author": "Albert Camus",
+    "myRating": 4,
+    "pages": 392,
+    "dateRead": "2023-04-26"
+  },
+  {
+    "title": "The Great Gatsby (demo)",
+    "author": "F. Scott Fitzgerald",
+    "myRating": 5,
+    "pages": 197,
+    "dateRead": "2023-06-04"
+  },
+  {
+    "title": "The Midnight Library (demo)",
+    "author": "Matt Haig",
+    "myRating": 4,
+    "pages": 352,
+    "dateRead": "2023-06-14"
+  },
+  {
+    "title": "Atomic Habits (demo)",
+    "author": "James Clear",
+    "myRating": 3,
+    "pages": 744,
+    "dateRead": "2023-06-20"
+  },
+  {
+    "title": "The Midnight Library (demo)",
+    "author": "Matt Haig",
+    "myRating": 5,
+    "pages": 514,
+    "dateRead": "2023-06-25"
+  },
+  {
+    "title": "The Restaurant at the End of the Universe (demo)",
+    "author": "Douglas Adams",
+    "myRating": 3,
+    "pages": 215,
+    "dateRead": "2023-06-28"
+  },
+  {
+    "title": "A Wizard of Earthsea (demo)",
+    "author": "Ursula K. Le Guin",
+    "myRating": 3,
+    "pages": 490,
+    "dateRead": "2023-07-06"
+  },
+  {
+    "title": "Mansfield Park (demo)",
+    "author": "Jane Austen",
+    "myRating": 3,
+    "pages": 733,
+    "dateRead": "2023-07-10"
+  },
+  {
+    "title": "Dune (demo)",
+    "author": "Frank Herbert",
+    "myRating": 3,
+    "pages": 471,
+    "dateRead": "2023-07-13"
+  },
+  {
+    "title": "The Sirens of Titan (demo)",
+    "author": "Kurt Vonnegut",
+    "myRating": 4,
+    "pages": 210,
+    "dateRead": "2023-07-25"
+  },
+  {
+    "title": "The Brothers Karamazov (demo)",
+    "author": "Fyodor Dostoevsky",
+    "myRating": 2,
+    "pages": 883,
+    "dateRead": "2023-07-28"
+  },
+  {
+    "title": "The War of the Worlds (demo)",
+    "author": "H.G. Wells",
+    "myRating": 3,
+    "pages": 129,
+    "dateRead": "2023-08-02"
+  },
+  {
+    "title": "A Study in Scarlet (demo)",
+    "author": "Arthur Conan Doyle",
+    "myRating": 3,
+    "pages": 580,
+    "dateRead": "2023-08-18"
+  },
+  {
+    "title": "I, Robot (demo)",
+    "author": "Isaac Asimov",
+    "myRating": 2,
+    "pages": 489,
+    "dateRead": "2023-08-21"
+  },
+  {
+    "title": "The Plague (demo)",
+    "author": "Albert Camus",
+    "myRating": 5,
+    "pages": 712,
+    "dateRead": "2023-08-22"
+  },
+  {
+    "title": "Crime and Punishment (demo)",
+    "author": "Fyodor Dostoevsky",
+    "myRating": 5,
+    "pages": 132,
+    "dateRead": "2023-09-04"
+  },
+  {
+    "title": "The Illustrated Man (demo)",
+    "author": "Ray Bradbury",
+    "myRating": 3,
+    "pages": 459,
+    "dateRead": "2023-09-13"
+  },
+  {
+    "title": "Neuromancer (demo)",
+    "author": "William Gibson",
+    "myRating": 2,
+    "pages": 589,
+    "dateRead": "2023-09-24"
+  },
+  {
+    "title": "Sense and Sensibility (demo)",
+    "author": "Jane Austen",
+    "myRating": 3,
+    "pages": 434,
+    "dateRead": "2023-10-13"
+  },
+  {
+    "title": "The Name of the Wind (demo)",
+    "author": "Patrick Rothfuss",
+    "myRating": 3,
+    "pages": 222,
+    "dateRead": "2023-10-27"
+  },
+  {
+    "title": "The Martian Chronicles (demo)",
+    "author": "Ray Bradbury",
+    "myRating": 2,
+    "pages": 246,
+    "dateRead": "2023-11-13"
+  },
+  {
+    "title": "Deep Work (demo)",
+    "author": "Cal Newport",
+    "myRating": 5,
+    "pages": 830,
+    "dateRead": "2023-11-28"
+  },
+  {
+    "title": "The Pragmatic Programmer (demo)",
+    "author": "Hunt & Thomas",
+    "myRating": 5,
+    "pages": 346,
+    "dateRead": "2023-12-01"
+  },
+  {
+    "title": "Homo Deus (demo)",
+    "author": "Yuval Noah Harari",
+    "myRating": 3,
+    "pages": 621,
+    "dateRead": "2023-12-04"
+  },
+  {
+    "title": "Cryptonomicon (demo)",
+    "author": "Neal Stephenson",
+    "myRating": 5,
+    "pages": 568,
+    "dateRead": "2023-12-19"
+  },
+  {
+    "title": "Guards! Guards! (demo)",
+    "author": "Terry Pratchett",
+    "myRating": 4,
+    "pages": 473,
+    "dateRead": "2024-01-10"
+  },
+  {
+    "title": "Lord Jim (demo)",
+    "author": "Joseph Conrad",
+    "myRating": 5,
+    "pages": 448,
+    "dateRead": "2024-01-26"
+  },
+  {
+    "title": "The Time Machine (demo)",
+    "author": "H.G. Wells",
+    "myRating": 4,
+    "pages": 612,
+    "dateRead": "2024-02-17"
+  },
+  {
+    "title": "Ulysses (demo)",
+    "author": "James Joyce",
+    "myRating": 5,
+    "pages": 517,
+    "dateRead": "2024-02-19"
+  },
+  {
+    "title": "The Hound of the Baskervilles (demo)",
+    "author": "Arthur Conan Doyle",
+    "myRating": 2,
+    "pages": 671,
+    "dateRead": "2024-03-09"
+  },
+  {
+    "title": "Thinking, Fast and Slow (demo)",
+    "author": "Daniel Kahneman",
+    "myRating": 4,
+    "pages": 377,
+    "dateRead": "2024-03-18"
+  },
+  {
+    "title": "Endymion (demo)",
+    "author": "Dan Simmons",
+    "myRating": 4,
+    "pages": 218,
+    "dateRead": "2024-03-19"
+  },
+  {
+    "title": "Ulysses (demo)",
+    "author": "James Joyce",
+    "myRating": 3,
+    "pages": 412,
+    "dateRead": "2024-03-26"
+  },
+  {
+    "title": "Endymion (demo)",
+    "author": "Dan Simmons",
+    "myRating": 5,
+    "pages": 487,
+    "dateRead": "2024-03-27"
+  },
+  {
+    "title": "Pride and Prejudice (demo)",
+    "author": "Jane Austen",
+    "myRating": 4,
+    "pages": 760,
+    "dateRead": "2024-03-27"
+  },
+  {
+    "title": "The Selfish Gene (demo)",
+    "author": "Richard Dawkins",
+    "myRating": 4,
+    "pages": 884,
+    "dateRead": "2024-04-11"
+  },
+  {
+    "title": "1984 (demo)",
+    "author": "George Orwell",
+    "myRating": 4,
+    "pages": 411,
+    "dateRead": "2024-04-15"
+  },
+  {
+    "title": "The Stranger (demo)",
+    "author": "Albert Camus",
+    "myRating": 1,
+    "pages": 427,
+    "dateRead": "2024-04-15"
+  },
+  {
+    "title": "Atomic Habits (demo)",
+    "author": "James Clear",
+    "myRating": 4,
+    "pages": 295,
+    "dateRead": "2024-04-19"
+  },
+  {
+    "title": "The Selfish Gene (demo)",
+    "author": "Richard Dawkins",
+    "myRating": 3,
+    "pages": 341,
+    "dateRead": "2024-04-19"
+  },
+  {
+    "title": "Slaughterhouse-Five (demo)",
+    "author": "Kurt Vonnegut",
+    "myRating": 4,
+    "pages": 209,
+    "dateRead": "2024-04-28"
+  },
+  {
+    "title": "The Picture of Dorian Gray (demo)",
+    "author": "Oscar Wilde",
+    "myRating": 2,
+    "pages": 531,
+    "dateRead": "2024-05-11"
+  },
+  {
+    "title": "Cryptonomicon (demo)",
+    "author": "Neal Stephenson",
+    "myRating": 2,
+    "pages": 554,
+    "dateRead": "2024-05-17"
+  },
+  {
+    "title": "Recursion (demo)",
+    "author": "Blake Crouch",
+    "myRating": 5,
+    "pages": 283,
+    "dateRead": "2024-06-09"
+  },
+  {
+    "title": "The Two Towers (demo)",
+    "author": "J.R.R. Tolkien",
+    "myRating": 1,
+    "pages": 723,
+    "dateRead": "2024-07-05"
+  },
+  {
+    "title": "The Midnight Library (demo)",
+    "author": "Matt Haig",
+    "myRating": 3,
+    "pages": 180,
+    "dateRead": "2024-07-09"
+  },
+  {
+    "title": "Sapiens (demo)",
+    "author": "Yuval Noah Harari",
+    "myRating": 4,
+    "pages": 239,
+    "dateRead": "2024-07-10"
+  },
+  {
+    "title": "Lord Jim (demo)",
+    "author": "Joseph Conrad",
+    "myRating": 5,
+    "pages": 278,
+    "dateRead": "2024-07-14"
+  },
+  {
+    "title": "Educated (demo)",
+    "author": "Tara Westover",
+    "myRating": 4,
+    "pages": 139,
+    "dateRead": "2024-08-01"
+  },
+  {
+    "title": "Journey to the Center of the Earth (demo)",
+    "author": "Jules Verne",
+    "myRating": 4,
+    "pages": 883,
+    "dateRead": "2024-08-17"
+  },
+  {
+    "title": "War and Peace (demo)",
+    "author": "Leo Tolstoy",
+    "myRating": 1,
+    "pages": 490,
+    "dateRead": "2024-08-19"
+  },
+  {
+    "title": "The Waves (demo)",
+    "author": "Virginia Woolf",
+    "myRating": 5,
+    "pages": 789,
+    "dateRead": "2024-08-20"
+  },
+  {
+    "title": "The Pragmatic Programmer (demo)",
+    "author": "Hunt & Thomas",
+    "myRating": 4,
+    "pages": 605,
+    "dateRead": "2024-09-02"
+  },
+  {
+    "title": "A Study in Scarlet (demo)",
+    "author": "Arthur Conan Doyle",
+    "myRating": 2,
+    "pages": 213,
+    "dateRead": "2024-09-19"
+  },
+  {
+    "title": "A Brief History of Time (demo)",
+    "author": "Stephen Hawking",
+    "myRating": 3,
+    "pages": 553,
+    "dateRead": "2024-10-02"
+  },
+  {
+    "title": "The Hound of the Baskervilles (demo)",
+    "author": "Arthur Conan Doyle",
+    "myRating": 5,
+    "pages": 470,
+    "dateRead": "2024-10-12"
+  },
+  {
+    "title": "The Stranger (demo)",
+    "author": "Albert Camus",
+    "myRating": 2,
+    "pages": 202,
+    "dateRead": "2024-11-08"
+  },
+  {
+    "title": "The Brothers Karamazov (demo)",
+    "author": "Fyodor Dostoevsky",
+    "myRating": 5,
+    "pages": 779,
+    "dateRead": "2024-11-12"
+  },
+  {
+    "title": "Outliers (demo)",
+    "author": "Malcolm Gladwell",
+    "myRating": 3,
+    "pages": 449,
+    "dateRead": "2024-12-03"
+  },
+  {
+    "title": "The Structure of Scientific Revolutions (demo)",
+    "author": "Thomas Kuhn",
+    "myRating": 2,
+    "pages": 144,
+    "dateRead": "2024-12-04"
+  },
+  {
+    "title": "The Structure of Scientific Revolutions (demo)",
+    "author": "Thomas Kuhn",
+    "myRating": 1,
+    "pages": 124,
+    "dateRead": "2024-12-14"
+  },
+  {
+    "title": "Animal Farm (demo)",
+    "author": "George Orwell",
+    "myRating": 2,
+    "pages": 383,
+    "dateRead": "2024-12-22"
+  },
+  {
+    "title": "The Dispossessed (demo)",
+    "author": "Ursula K. Le Guin",
+    "myRating": 5,
+    "pages": 676,
+    "dateRead": "2025-01-07"
+  },
+  {
+    "title": "The Name of the Wind (demo)",
+    "author": "Patrick Rothfuss",
+    "myRating": 3,
+    "pages": 581,
+    "dateRead": "2025-01-23"
+  },
+  {
+    "title": "War and Peace (demo)",
+    "author": "Leo Tolstoy",
+    "myRating": 2,
+    "pages": 560,
+    "dateRead": "2025-02-16"
+  },
+  {
+    "title": "The Stranger (demo)",
+    "author": "Albert Camus",
+    "myRating": 4,
+    "pages": 476,
+    "dateRead": "2025-02-18"
+  },
+  {
+    "title": "The Plague (demo)",
+    "author": "Albert Camus",
+    "myRating": 3,
+    "pages": 549,
+    "dateRead": "2025-03-16"
+  },
+  {
+    "title": "The Two Towers (demo)",
+    "author": "J.R.R. Tolkien",
+    "myRating": 5,
+    "pages": 677,
+    "dateRead": "2025-03-18"
+  },
+  {
+    "title": "Guards! Guards! (demo)",
+    "author": "Terry Pratchett",
+    "myRating": 4,
+    "pages": 747,
+    "dateRead": "2025-03-21"
+  },
+  {
+    "title": "Outliers (demo)",
+    "author": "Malcolm Gladwell",
+    "myRating": 1,
+    "pages": 236,
+    "dateRead": "2025-04-25"
+  },
+  {
+    "title": "A Study in Scarlet (demo)",
+    "author": "Arthur Conan Doyle",
+    "myRating": 4,
+    "pages": 647,
+    "dateRead": "2025-04-26"
+  },
+  {
+    "title": "The Mysterious Island (demo)",
+    "author": "Jules Verne",
+    "myRating": 4,
+    "pages": 448,
+    "dateRead": "2025-05-01"
+  },
+  {
+    "title": "The Trial (demo)",
+    "author": "Franz Kafka",
+    "myRating": 4,
+    "pages": 781,
+    "dateRead": "2025-05-14"
+  },
+  {
+    "title": "Northanger Abbey (demo)",
+    "author": "Jane Austen",
+    "myRating": 1,
+    "pages": 334,
+    "dateRead": "2025-05-18"
+  },
+  {
+    "title": "The Castle (demo)",
+    "author": "Franz Kafka",
+    "myRating": 3,
+    "pages": 387,
+    "dateRead": "2025-05-19"
+  },
+  {
+    "title": "War and Peace (demo)",
+    "author": "Leo Tolstoy",
+    "myRating": 4,
+    "pages": 610,
+    "dateRead": "2025-05-22"
+  },
+  {
+    "title": "The War of the Worlds (demo)",
+    "author": "H.G. Wells",
+    "myRating": 1,
+    "pages": 758,
+    "dateRead": "2025-06-23"
+  },
+  {
+    "title": "Educated (demo)",
+    "author": "Tara Westover",
+    "myRating": 3,
+    "pages": 788,
+    "dateRead": "2025-06-24"
+  },
+  {
+    "title": "The Importance of Being Earnest (demo)",
+    "author": "Oscar Wilde",
+    "myRating": 4,
+    "pages": 186,
+    "dateRead": "2025-08-06"
+  },
+  {
+    "title": "1984 (demo)",
+    "author": "George Orwell",
+    "myRating": 3,
+    "pages": 177,
+    "dateRead": "2025-08-07"
+  },
+  {
+    "title": "Deep Work (demo)",
+    "author": "Cal Newport",
+    "myRating": 5,
+    "pages": 680,
+    "dateRead": "2025-08-13"
+  },
+  {
+    "title": "War and Peace (demo)",
+    "author": "Leo Tolstoy",
+    "myRating": 3,
+    "pages": 672,
+    "dateRead": "2025-08-16"
+  },
+  {
+    "title": "The Song of Achilles (demo)",
+    "author": "Madeline Miller",
+    "myRating": 4,
+    "pages": 153,
+    "dateRead": "2025-08-24"
+  },
+  {
+    "title": "Educated (demo)",
+    "author": "Tara Westover",
+    "myRating": 5,
+    "pages": 775,
+    "dateRead": "2025-09-11"
+  },
+  {
+    "title": "Dune (demo)",
+    "author": "Frank Herbert",
+    "myRating": 5,
+    "pages": 873,
+    "dateRead": "2025-09-14"
+  },
+  {
+    "title": "Rendezvous with Rama (demo)",
+    "author": "Arthur C. Clarke",
+    "myRating": 5,
+    "pages": 517,
+    "dateRead": "2025-10-02"
+  },
+  {
+    "title": "Circe (demo)",
+    "author": "Madeline Miller",
+    "myRating": 4,
+    "pages": 325,
+    "dateRead": "2025-10-07"
+  },
+  {
+    "title": "The Mythical Man-Month (demo)",
+    "author": "Frederick Brooks",
+    "myRating": 3,
+    "pages": 179,
+    "dateRead": "2025-10-11"
+  },
+  {
+    "title": "The Illustrated Man (demo)",
+    "author": "Ray Bradbury",
+    "myRating": 4,
+    "pages": 148,
+    "dateRead": "2025-11-11"
+  },
+  {
+    "title": "Recursion (demo)",
+    "author": "Blake Crouch",
+    "myRating": 3,
+    "pages": 598,
+    "dateRead": "2025-11-14"
+  },
+  {
+    "title": "I, Robot (demo)",
+    "author": "Isaac Asimov",
+    "myRating": 4,
+    "pages": 444,
+    "dateRead": "2025-11-16"
+  },
+  {
+    "title": "Deep Work (demo)",
+    "author": "Cal Newport",
+    "myRating": 4,
+    "pages": 355,
+    "dateRead": "2025-11-19"
+  },
+  {
+    "title": "Silent Spring (demo)",
+    "author": "Rachel Carson",
+    "myRating": 5,
+    "pages": 802,
+    "dateRead": "2025-11-19"
+  },
+  {
+    "title": "Strange Case of Dr Jekyll and Mr Hyde (demo)",
+    "author": "Robert Louis Stevenson",
+    "myRating": 4,
+    "pages": 370,
+    "dateRead": "2025-11-23"
+  },
+  {
+    "title": "The Two Towers (demo)",
+    "author": "J.R.R. Tolkien",
+    "myRating": 5,
+    "pages": 154,
+    "dateRead": "2025-12-03"
+  },
+  {
+    "title": "The Illustrated Man (demo)",
+    "author": "Ray Bradbury",
+    "myRating": 2,
+    "pages": 511,
+    "dateRead": "2025-12-04"
+  },
+  {
+    "title": "The Count of Monte Cristo (demo)",
+    "author": "Alexandre Dumas",
+    "myRating": 4,
+    "pages": 630,
+    "dateRead": "2025-12-14"
+  },
+  {
+    "title": "The Three Musketeers (demo)",
+    "author": "Alexandre Dumas",
+    "myRating": 4,
+    "pages": 279,
+    "dateRead": "2025-12-14"
+  },
+  {
+    "title": "Treasure Island (demo)",
+    "author": "Robert Louis Stevenson",
+    "myRating": 3,
+    "pages": 298,
+    "dateRead": "2025-12-14"
+  },
+  {
+    "title": "The Waves (demo)",
+    "author": "Virginia Woolf",
+    "myRating": 4,
+    "pages": 395,
+    "dateRead": "2026-01-01"
+  },
+  {
+    "title": "Around the World in Eighty Days (demo)",
+    "author": "Jules Verne",
+    "myRating": 1,
+    "pages": 290,
+    "dateRead": "2026-01-08"
+  },
+  {
+    "title": "Dune Messiah (demo)",
+    "author": "Frank Herbert",
+    "myRating": 4,
+    "pages": 560,
+    "dateRead": "2026-01-16"
+  },
+  {
+    "title": "Moby-Dick (demo)",
+    "author": "Herman Melville",
+    "myRating": 3,
+    "pages": 257,
+    "dateRead": "2026-01-20"
+  },
+  {
+    "title": "Notes from Underground (demo)",
+    "author": "Fyodor Dostoevsky",
+    "myRating": 4,
+    "pages": 891,
+    "dateRead": "2026-02-07"
+  },
+  {
+    "title": "Emma (demo)",
+    "author": "Jane Austen",
+    "myRating": 5,
+    "pages": 740,
+    "dateRead": "2026-02-15"
+  },
+  {
+    "title": "A Brief History of Time (demo)",
+    "author": "Stephen Hawking",
+    "myRating": 5,
+    "pages": 577,
+    "dateRead": "2026-04-04"
+  },
+  {
+    "title": "The Picture of Dorian Gray (demo)",
+    "author": "Oscar Wilde",
+    "myRating": 1,
+    "pages": 322,
+    "dateRead": "2026-04-06"
+  },
+  {
+    "title": "The Mythical Man-Month (demo)",
+    "author": "Frederick Brooks",
+    "myRating": 2,
+    "pages": 217,
+    "dateRead": "2026-04-14"
+  },
+  {
+    "title": "Brave New World Revisited (demo)",
+    "author": "Aldous Huxley",
+    "myRating": 2,
+    "pages": 335,
+    "dateRead": "2026-04-15"
+  },
+  {
+    "title": "Cryptonomicon (demo)",
+    "author": "Neal Stephenson",
+    "myRating": 5,
+    "pages": 749,
+    "dateRead": "2026-04-21"
+  },
+  {
+    "title": "Mansfield Park (demo)",
+    "author": "Jane Austen",
+    "myRating": 5,
+    "pages": 646,
+    "dateRead": "2026-04-25"
+  },
+  {
+    "title": "The Hound of the Baskervilles (demo)",
+    "author": "Arthur Conan Doyle",
+    "myRating": 3,
+    "pages": 188,
+    "dateRead": "2026-05-19"
+  },
+  {
+    "title": "War and Peace (demo)",
+    "author": "Leo Tolstoy",
+    "myRating": 5,
+    "pages": 554,
+    "dateRead": "2026-06-06"
+  },
+  {
+    "title": "Ulysses (demo)",
+    "author": "James Joyce",
+    "myRating": 2,
+    "pages": 818,
+    "dateRead": "2026-06-07"
+  },
+  {
+    "title": "The Midnight Library (demo)",
+    "author": "Matt Haig",
+    "myRating": 3,
+    "pages": 899,
+    "dateRead": "2026-06-11"
+  },
+  {
+    "title": "Journey to the Center of the Earth (demo)",
+    "author": "Jules Verne",
+    "myRating": 4,
+    "pages": 391,
+    "dateRead": "2026-06-16"
+  },
+  {
+    "title": "Brave New World Revisited (demo)",
+    "author": "Aldous Huxley",
+    "myRating": 5,
+    "pages": 642,
+    "dateRead": "2026-06-19"
+  },
+  {
+    "title": "The Lost World (demo)",
+    "author": "Arthur Conan Doyle",
+    "myRating": 1,
+    "pages": 796,
+    "dateRead": "2026-06-28"
+  },
+  {
+    "title": "The Midnight Library (demo)",
+    "author": "Matt Haig",
+    "myRating": 4,
+    "pages": 394,
+    "dateRead": "2026-07-05"
+  },
+  {
+    "title": "Twenty Thousand Leagues Under the Seas (demo)",
+    "author": "Jules Verne",
+    "myRating": 5,
+    "pages": 385,
+    "dateRead": "2026-07-06"
+  },
+  {
+    "title": "A Portrait of the Artist as a Young Man (demo)",
+    "author": "James Joyce",
+    "myRating": 5,
+    "pages": 617,
+    "dateRead": "2026-07-07"
+  },
+  {
+    "title": "The Three Musketeers (demo)",
+    "author": "Alexandre Dumas",
+    "myRating": 5,
+    "pages": 630,
+    "dateRead": "2026-07-13"
+  },
+  {
+    "title": "The Three Musketeers (demo)",
+    "author": "Alexandre Dumas",
+    "myRating": 5,
+    "pages": 770,
+    "dateRead": "2026-08-12"
+  },
+  {
+    "title": "Dracula (demo)",
+    "author": "Bram Stoker",
+    "myRating": 1,
+    "pages": 449,
+    "dateRead": "2026-08-15"
+  },
+  {
+    "title": "The Death of Ivan Ilyich (demo)",
+    "author": "Leo Tolstoy",
+    "myRating": 3,
+    "pages": 853,
+    "dateRead": "2026-08-19"
+  },
+  {
+    "title": "Recursion (demo)",
+    "author": "Blake Crouch",
+    "myRating": 5,
+    "pages": 831,
+    "dateRead": "2026-08-24"
+  },
+  {
+    "title": "Moby-Dick (demo)",
+    "author": "Herman Melville",
+    "myRating": 4,
+    "pages": 578,
+    "dateRead": "2026-09-01"
+  },
+  {
+    "title": "The Martian (demo)",
+    "author": "Andy Weir",
+    "myRating": 4,
+    "pages": 670,
+    "dateRead": "2026-09-03"
+  },
+  {
+    "title": "Guards! Guards! (demo)",
+    "author": "Terry Pratchett",
+    "myRating": 3,
+    "pages": 395,
+    "dateRead": "2026-09-08"
+  },
+  {
+    "title": "Lord Jim (demo)",
+    "author": "Joseph Conrad",
+    "myRating": 3,
+    "pages": 187,
+    "dateRead": "2026-09-13"
+  },
+  {
+    "title": "Artemis (demo)",
+    "author": "Andy Weir",
+    "myRating": 3,
+    "pages": 580,
+    "dateRead": "2026-09-16"
+  },
+  {
+    "title": "The Count of Monte Cristo (demo)",
+    "author": "Alexandre Dumas",
+    "myRating": 5,
+    "pages": 821,
+    "dateRead": "2026-10-11"
+  },
+  {
+    "title": "Cryptonomicon (demo)",
+    "author": "Neal Stephenson",
+    "myRating": 1,
+    "pages": 850,
+    "dateRead": "2026-11-01"
+  },
+  {
+    "title": "The Importance of Being Earnest (demo)",
+    "author": "Oscar Wilde",
+    "myRating": 5,
+    "pages": 371,
+    "dateRead": "2026-11-02"
+  },
+  {
+    "title": "Lord Jim (demo)",
+    "author": "Joseph Conrad",
+    "myRating": 5,
+    "pages": 882,
+    "dateRead": "2026-11-18"
+  },
+  {
+    "title": "Rendezvous with Rama (demo)",
+    "author": "Arthur C. Clarke",
+    "myRating": 2,
+    "pages": 254,
+    "dateRead": "2026-12-17"
+  }
+]
