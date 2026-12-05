@@ -15,6 +15,13 @@
   (case- and accent-insensitive, every word must match), a read-year filter
   and a "No books match" state with Clear filters.
 
+### Performance
+- First load is about a third of the JavaScript it was: the entry bundle
+  drops from 280.7 kB to 96.7 kB gzip. The sign-in dialog and the Firebase
+  SDK (36 kB gzip) load when the dialog opens; the four chart pages and
+  Recharts (about 145 kB gzip) load on first visit. All stylesheets still
+  load up front in the same order, so no page looks different.
+
 ### Accessibility
 - Every view, the About modal and the sign-in dialog pass axe-core WCAG 2.1
   A/AA in both themes. Contrast fixes: Recent Books header, sort and page

@@ -99,7 +99,8 @@ describe('Header Component', () => {
       const userIcon = await screen.findByTitle('Account');
       fireEvent.click(userIcon);
 
-      expect(screen.getByTestId('auth-modal')).toBeInTheDocument();
+      // C1: Auth is lazy-loaded, so the dialog appears after the chunk resolves.
+      expect(await screen.findByTestId('auth-modal')).toBeInTheDocument();
     });
 
     test('shows the user dropdown when an authenticated user clicks the account button', async () => {
