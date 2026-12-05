@@ -12,6 +12,7 @@
     "install-client": "cd client && npm ci",
     "lint": "eslint .",
     "test": "jest",
+    "audit:gate": "node scripts/audit-gate.mjs .",
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:live": "node e2e/warn-live.mjs && MYBOOKS_BASE_URL=https://mybooks.piapps.dev playwright test --project=chromium"
   },
