@@ -24,14 +24,33 @@ const parseDate = (s) => {
   return d.isValid() ? d.toDate() : null;
 };
 
+// A2-7 (audit 2026-12-05): row cap so a 5 MB CSV of millions of tiny rows
+// cannot exhaust memory/CPU. Overridable via MAX_CSV_ROWS for tests.
+const MAX_ROWS = () => Number(process.env.MAX_CSV_ROWS || 100000);
+
 // Parse a readable stream of Goodreads CSV into a normalized book array.
+// Only the known Goodreads column names are read from each row, so hostile
+// column names (__proto__, constructor, …) can never flow into a book object.
 const parseGoodreadsStream = (stream) =>
   new Promise((res, rej) => {
     const books = [];
+    let rows = 0;
+    let settled = false;
+    const parser = csvParser();
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      parser.destroy();
+      rej(err);
+    };
     stream
-      .on('error', (e) => rej(new Error('File read failed: ' + e.message)))
-      .pipe(csvParser())
+      .on('error', (e) => fail(new Error('File read failed: ' + e.message)))
+      .pipe(parser)
       .on('data', (row) => {
+        if (settled) return;
+        if (++rows > MAX_ROWS()) {
+          return fail(new Error(`CSV has too many rows (max ${MAX_ROWS()})`));
+        }
         if ((row['Exclusive Shelf'] || '').trim().toLowerCase() !== 'read') return;
         books.push({
           title: row['Title']?.trim() || '(Untitled)',
@@ -41,8 +60,12 @@ const parseGoodreadsStream = (stream) =>
           dateRead: parseDate(row['Date Read'])
         });
       })
-      .on('error', (e) => rej(new Error('CSV parse failed: ' + e.message)))
-      .on('end', () => res(books));
+      .on('error', (e) => fail(new Error('CSV parse failed: ' + e.message)))
+      .on('end', () => {
+        if (settled) return;
+        settled = true;
+        res(books);
+      });
   });
 
 // Parse an uploaded CSV held in memory (no file is ever written to disk).

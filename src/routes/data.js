@@ -26,8 +26,14 @@ const { generateStats } = require('../../shared/stats');
 
 const router = express.Router();
 
-// Validate a saved book array (RH-10). Returns an error string, or null.
+// Validate a saved book array (RH-10, hardened A2-6). Returns an error string,
+// or null. Keys like __proto__/constructor/prototype are rejected outright so a
+// crafted JSON body can never pollute prototypes on the way into MongoDB.
 const MAX_BOOKS = 20000;
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+function hasDangerousKeys(obj) {
+  return Object.keys(obj).some((k) => DANGEROUS_KEYS.has(k));
+}
 function validateBooks(books) {
   if (!Array.isArray(books)) {
     return 'readingData must be an array';
@@ -39,11 +45,22 @@ function validateBooks(books) {
     if (b === null || typeof b !== 'object' || Array.isArray(b)) {
       return 'Each book must be an object';
     }
+    if (hasDangerousKeys(b)) return 'Invalid book fields';
     if (b.title !== undefined && typeof b.title !== 'string') return 'Invalid book title';
     if (b.author !== undefined && typeof b.author !== 'string') return 'Invalid book author';
     if (b.myRating !== undefined && typeof b.myRating !== 'number') return 'Invalid book rating';
     if (b.pages !== undefined && typeof b.pages !== 'number') return 'Invalid page count';
   }
+  return null;
+}
+
+// The stats payload must be a plain object (A2-6); anything else is rejected.
+function validateStats(stats) {
+  if (stats === undefined) return null;
+  if (stats === null || typeof stats !== 'object' || Array.isArray(stats)) {
+    return 'stats must be an object';
+  }
+  if (hasDangerousKeys(stats)) return 'Invalid stats fields';
   return null;
 }
 
@@ -106,7 +123,11 @@ router.post('/api/upload', uploadLimiter, (req, res) => {
         return res.json({ data: { books, stats } });
       } catch (parseError) {
         logger.warn('Error parsing CSV', { message: parseError.message });
-        return res.status(400).json({ error: 'Failed to parse CSV file. Please ensure it is a valid Goodreads export.' });
+        // Surface the row-cap message (A2-7); everything else stays generic.
+        const msg = /too many rows/i.test(parseError.message || '')
+          ? parseError.message
+          : 'Failed to parse CSV file. Please ensure it is a valid Goodreads export.';
+        return res.status(400).json({ error: msg });
       }
     } catch (err) {
       logger.error('Upload processing error', { message: err.message });
@@ -151,13 +172,17 @@ router.post('/api/user/data', async (req, res) => {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    // Validate the book array before touching the database (RH-10).
+    // Validate the book array before touching the database (RH-10, A2-6).
     const { readingData, stats, goalProgress } = req.body;
     if (readingData !== undefined) {
       const validationError = validateBooks(readingData);
       if (validationError) {
         return res.status(400).json({ error: validationError });
       }
+    }
+    const statsError = validateStats(stats);
+    if (statsError) {
+      return res.status(400).json({ error: statsError });
     }
 
     const user = await User.findById(req.session.userId);
