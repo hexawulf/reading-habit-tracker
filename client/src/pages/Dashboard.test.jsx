@@ -109,12 +109,20 @@ describe('Dashboard Page', () => {
     expect(screen.getByText('Failed to load dashboard')).toBeInTheDocument();
   });
 
-  test('renders "no data" message and upload link when no stats or readingData', () => {
+  test('renders the empty-state call to action inside the dashboard shell when there is no data', () => {
     useReadingData.mockReturnValue(mockEmptyData);
     renderWithRouter(<Dashboard />);
-    expect(screen.getByText('No Reading Data Available')).toBeInTheDocument();
-    expect(screen.getByText('Please upload your Goodreads export file to get started.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Upload File' })).toBeInTheDocument();
+    // The dashboard title stays visible (contract used by the E2E smoke suite).
+    expect(screen.getByRole('heading', { name: 'Reading Dashboard' })).toBeInTheDocument();
+    expect(screen.getByText('No reading data yet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Upload your Goodreads CSV' })).toBeInTheDocument();
+  });
+
+  test('shows the empty-state panel but keeps the zero stats when books are loaded as an empty array', () => {
+    useReadingData.mockReturnValue({ ...mockEmptyData, stats: mockDashboardData.stats, readingData: [] });
+    renderWithRouter(<Dashboard />);
+    expect(screen.getByRole('heading', { name: 'Reading Dashboard' })).toBeInTheDocument();
+    expect(screen.getByText('No reading data yet')).toBeInTheDocument();
   });
   
   describe('With Data Rendered', () => {

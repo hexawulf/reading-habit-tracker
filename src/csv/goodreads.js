@@ -48,4 +48,4 @@ const parseGoodreadsStream = (stream) =>
 // Parse an uploaded CSV held in memory (no file is ever written to disk).
 const parseGoodreadsBuffer = (buffer) => parseGoodreadsStream(Readable.from(buffer));
 
-module.exports = { parseDate, parseGoodreadsStream, parseGoodreadsBuffer };
+module.exports = { parseGoodreadsBuffer };

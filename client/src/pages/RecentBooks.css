@@ -224,9 +224,7 @@ body.light-theme .books-table tbody tr:hover {
   background-color: #e9ecef !important; /* Light theme hover */
 }
 
-body.light-theme .book-title {
-  color: var(--light-text) !important; /* Default text color */
-}
+/* body.light-theme .book-title lives in ReadingStats.css (identical rule, single source). */
 
 body.light-theme .book-rating {
   color: #FFC107 !important; /* Original rating yellow */

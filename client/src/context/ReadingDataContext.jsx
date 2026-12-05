@@ -144,24 +144,6 @@ export const ReadingDataProvider = ({ children }) => {
     setGoalProgress({ ...EMPTY_GOAL_PROGRESS });
   };
 
-  const forceClearAndRecalculate = () => {
-    storageService.clearData();
-    if (readingData && readingData.length > 0) {
-      const freshStats = calculateStats(readingData);
-      const freshGoalProgress = calculateGoalProgress(readingData, goals);
-      setStats(freshStats);
-      setGoalProgress(freshGoalProgress);
-      storageService.saveData({
-        readingData,
-        stats: freshStats,
-        goalProgress: freshGoalProgress
-      });
-    } else {
-      setStats({ ...EMPTY_STATS });
-      setGoalProgress({ ...EMPTY_GOAL_PROGRESS });
-    }
-  };
-
   const contextValue = {
     readingData,
     stats,
@@ -171,8 +153,7 @@ export const ReadingDataProvider = ({ children }) => {
     goalProgress,
     processReadingData,
     updateGoals,
-    clearAllData,
-    forceClearAndRecalculate
+    clearAllData
   };
 
   return (

@@ -250,4 +250,3 @@ router.post('/api/auth/logout', (req, res) => {
 });
 
 module.exports = router;
-module.exports.validateCredentials = validateCredentials;
