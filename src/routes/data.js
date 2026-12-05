@@ -17,7 +17,8 @@
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
-const rateLimit = require('express-rate-limit');
+// Same CJS/ESM types mismatch as helmet: callable at runtime, not per d.ts.
+const rateLimit = /** @type {any} */ (require('express-rate-limit'));
 const logger = require('../logger');
 const User = require('../../models/User');
 const { parseGoodreadsBuffer } = require('../csv/goodreads');
@@ -130,10 +131,13 @@ router.get('/api/user/data', async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    // Mongoose's inferred type for the nested readingData object is imprecise;
+    // cast once instead of at every access.
+    const rd = /** @type {any} */ (user).readingData;
     res.json({
-      readingData: user.readingData.books || [],
-      stats: user.readingData.stats || {},
-      goals: user.readingData.goals || { yearly: 52, monthly: 4 }
+      readingData: rd.books || [],
+      stats: rd.stats || {},
+      goals: rd.goals || { yearly: 52, monthly: 4 }
     });
   } catch (err) {
     logger.error('GET /api/user/data error:', { error: err, userId: req.session.userId });
@@ -162,17 +166,18 @@ router.post('/api/user/data', async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    const rd = /** @type {any} */ (user).readingData;
     if (Array.isArray(readingData)) {
-      user.readingData.books = readingData;
+      rd.books = readingData;
     }
     if (stats) {
-      user.readingData.stats = stats;
+      rd.stats = stats;
     }
     if (goalProgress?.yearly?.target) {
-      user.readingData.goals.yearly = goalProgress.yearly.target;
+      rd.goals.yearly = goalProgress.yearly.target;
     }
     if (goalProgress?.monthly?.target) {
-      user.readingData.goals.monthly = goalProgress.monthly.target;
+      rd.goals.monthly = goalProgress.monthly.target;
     }
 
     await user.save();
@@ -194,7 +199,7 @@ router.delete('/api/user/data', async (req, res) => {
       logger.warn('Attempt to delete user data but user not found in DB', { sessionUserId: req.session.userId });
       return res.status(404).json({ error: 'User not found' });
     }
-    user.readingData = {
+    /** @type {any} */ (user).readingData = {
       books: [],
       stats: {},
       goals: { yearly: 52, monthly: 4 }
