@@ -21,7 +21,7 @@ const path = require('path');
 const rateLimit = /** @type {any} */ (require('express-rate-limit'));
 const logger = require('../logger');
 const User = require('../../models/User');
-const { parseGoodreadsBuffer } = require('../csv/goodreads');
+const { parseGoodreadsFull } = require('../csv/goodreads');
 const { generateStats } = require('../../shared/stats');
 
 const router = express.Router();
@@ -50,6 +50,30 @@ function validateBooks(books) {
     if (b.author !== undefined && typeof b.author !== 'string') return 'Invalid book author';
     if (b.myRating !== undefined && typeof b.myRating !== 'number') return 'Invalid book rating';
     if (b.pages !== undefined && typeof b.pages !== 'number') return 'Invalid page count';
+  }
+  return null;
+}
+
+// A7: validate the to-read pile items (same rules as books, plus a shelf
+// string limited to the two known values).
+function validateShelfItems(items) {
+  if (!Array.isArray(items)) {
+    return 'toRead must be an array';
+  }
+  if (items.length > MAX_BOOKS) {
+    return `Too many to-read items (max ${MAX_BOOKS})`;
+  }
+  for (const item of items) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+      return 'Each to-read item must be an object';
+    }
+    if (hasDangerousKeys(item)) return 'Invalid to-read fields';
+    if (item.title !== undefined && typeof item.title !== 'string') return 'Invalid title';
+    if (item.author !== undefined && typeof item.author !== 'string') return 'Invalid author';
+    if (item.pages !== undefined && typeof item.pages !== 'number') return 'Invalid page count';
+    if (item.shelf !== undefined && !['to-read', 'currently-reading'].includes(item.shelf)) {
+      return 'Invalid shelf';
+    }
   }
   return null;
 }
@@ -102,25 +126,28 @@ router.post('/api/upload', uploadLimiter, (req, res) => {
       }
 
       try {
-        const books = await parseGoodreadsBuffer(req.file.buffer);
-        if (!Array.isArray(books)) {
+        // A7: the full parse also returns the to-read pile.
+        const parsed = await parseGoodreadsFull(req.file.buffer);
+        if (!parsed || !Array.isArray(parsed.books)) {
           logger.error('Failed to parse books data from CSV');
           throw new Error('Failed to parse books data');
         }
+        const books = parsed.books;
+        const toRead = Array.isArray(parsed.toRead) ? parsed.toRead : [];
 
         const stats = generateStats(books);
 
         if (req.session?.userId) {
           await User.updateOne(
             { _id: req.session.userId },
-            { $set: { 'readingData.books': books, 'readingData.stats': stats } }
+            { $set: { 'readingData.books': books, 'readingData.stats': stats, 'readingData.toRead': toRead } }
           ).exec();
           logger.info('User data updated after CSV upload', { userId: String(req.session.userId), booksCount: books.length });
         } else {
           logger.info('Guest CSV parsed in memory', { booksCount: books.length });
         }
 
-        return res.json({ data: { books, stats } });
+        return res.json({ data: { books, stats, toRead } });
       } catch (parseError) {
         logger.warn('Error parsing CSV', { message: parseError.message });
         // Surface the row-cap message (A2-7); everything else stays generic.
@@ -157,6 +184,8 @@ router.get('/api/user/data', async (req, res) => {
     const rd = /** @type {any} */ (user).readingData;
     res.json({
       readingData: rd.books || [],
+      // A7: 1.3.1 documents have no toRead — default to [] (no data dropped).
+      toRead: Array.isArray(rd.toRead) ? rd.toRead : [],
       stats: rd.stats || {},
       goals: rd.goals || { yearly: 52, monthly: 4 }
     });
@@ -173,11 +202,19 @@ router.post('/api/user/data', async (req, res) => {
     }
 
     // Validate the book array before touching the database (RH-10, A2-6).
-    const { readingData, stats, goalProgress } = req.body;
+    const { readingData, toRead, stats, goalProgress } = req.body;
     if (readingData !== undefined) {
       const validationError = validateBooks(readingData);
       if (validationError) {
         return res.status(400).json({ error: validationError });
+      }
+    }
+    // A7: the to-read pile gets the same validation (array of plain objects
+    // with the expected fields and no dangerous keys).
+    if (toRead !== undefined) {
+      const toReadError = validateShelfItems(toRead);
+      if (toReadError) {
+        return res.status(400).json({ error: toReadError });
       }
     }
     const statsError = validateStats(stats);
@@ -194,6 +231,9 @@ router.post('/api/user/data', async (req, res) => {
     const rd = /** @type {any} */ (user).readingData;
     if (Array.isArray(readingData)) {
       rd.books = readingData;
+    }
+    if (Array.isArray(toRead)) {
+      rd.toRead = toRead;
     }
     if (stats) {
       rd.stats = stats;
@@ -226,6 +266,7 @@ router.delete('/api/user/data', async (req, res) => {
     }
     /** @type {any} */ (user).readingData = {
       books: [],
+      toRead: [],
       stats: {},
       goals: { yearly: 52, monthly: 4 }
     };

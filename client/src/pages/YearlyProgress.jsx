@@ -6,6 +6,7 @@ import {
   Cell, Legend // Removed PieChart, Pie as they are not used here
 } from 'recharts';
 import { useReadingData } from '../context/ReadingDataContext';
+import { calculatePaceToGoal } from '../lib/stats';
 import '../styles/chart-page.css';
 import './YearlyProgress.css';
 
@@ -25,7 +26,7 @@ const GOAL_ACHIEVEMENT_COLORS = {
 
 
 const YearlyProgress = () => {
-  const { stats, readingData, loading, error, goalProgress } = useReadingData();
+  const { stats, readingData, loading, error, goalProgress, goals } = useReadingData();
   const currentYear = new Date().getFullYear().toString();
   
   if (loading) {
@@ -119,6 +120,10 @@ const YearlyProgress = () => {
     });
   }
 
+  // A7 feature 1: year-end projection at the current pace vs the yearly goal.
+  const pace = calculatePaceToGoal(readingData, goals);
+  const perWeekNeeded = Math.round(pace.perDayNeeded * 7 * 10) / 10;
+
   const tickFormatter = (value) => typeof value === 'number' && value > 1000 ? `${(value/1000).toFixed(0)}k` : value;
   
   return (
@@ -142,6 +147,18 @@ const YearlyProgress = () => {
               </div>
             </div>
           )}
+        </div>
+        <div className="stat-card pace-card" data-testid="pace-to-goal">
+          <h3>Pace to Goal ({pace.year})</h3>
+          <div className="stat-value">{pace.projected.toFixed(0)}</div>
+          <div className="stat-subtitle">projected by Dec 31 · goal {pace.target}</div>
+          <div className={`pace-status ${pace.onTrack ? 'on-track' : 'behind'}`}>
+            {pace.remaining === 0
+              ? 'Goal reached'
+              : pace.onTrack
+              ? 'On track'
+              : `Behind: ${pace.remaining} to go, about ${perWeekNeeded} a week`}
+          </div>
         </div>
         <div className="stat-card">
           <h3>Avg Books / Year</h3>

@@ -8,6 +8,9 @@ const UserSchema = new mongoose.Schema({
   email: { type: String },
   readingData: {
     books: [Object],
+    // A7: the to-read pile (to-read / currently-reading shelves). Optional so
+    // 1.3.1 documents without it still load (GET defaults to []).
+    toRead: [Object],
     stats: Object,
     goals: {
       yearly: { type: Number, default: 52 },

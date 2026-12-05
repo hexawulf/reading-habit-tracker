@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Added
+- **Pace to goal** on Yearly Progress: the year-end projection at your
+  current pace, and the books per week still needed for the yearly goal.
+- **To-Read Pile** view (`/to-read`): books on the Goodreads `to-read` and
+  `currently-reading` shelves, grouped by shelf with book and page totals.
+  Uploads now keep those rows; signed-in users store them as
+  `readingData.toRead`, guests under the `toRead` browser key. Accounts and
+  browsers from 1.3.1 have no pile and load with an empty one (no migration
+  needed, no data dropped).
+- **Book search and filters** on Recent Books: title/author search
+  (case- and accent-insensitive, every word must match), a read-year filter
+  and a "No books match" state with Clear filters.
+
+### Fixed
+- Negative "Number of Pages" values in a CSV are read as 0 instead of
+  lowering page totals.
+
 ## [1.3.1] - 2026-11-29
 
 Teal UI refresh plus security guards for tests, the dev proxy and start-up.

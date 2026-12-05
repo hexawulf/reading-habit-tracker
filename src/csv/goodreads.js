@@ -2,13 +2,12 @@
 //
 // Goodreads CSV parsing and book normalization helpers. Extracted verbatim from
 // server.js (Tier-S modularization) so the parsing logic is independently
-// testable and the route modules stay thin. Behaviour is unchanged: only rows
-// whose "Exclusive Shelf" is "read" are kept, and each book is normalized to
-// { title, author, myRating, pages, dateRead }.
+// testable and the route modules stay thin. Rows on the "read" shelf become
+// books; since 1.4.0 the "to-read" / "currently-reading" rows form the pile.
 //
 // author: 0xWulf
 // description: Goodreads export CSV -> normalized book array
-// date modified: 2026-11-22
+// date modified: 2026-12-05
 
 const dayjs = require('dayjs');
 const customParse = require('dayjs/plugin/customParseFormat');
@@ -28,12 +27,18 @@ const parseDate = (s) => {
 // cannot exhaust memory/CPU. Overridable via MAX_CSV_ROWS for tests.
 const MAX_ROWS = () => Number(process.env.MAX_CSV_ROWS || 100000);
 
-// Parse a readable stream of Goodreads CSV into a normalized book array.
+// Parse a readable stream of Goodreads CSV into { books, toRead }.
+// books = the "read" shelf, normalized to { title, author, myRating, pages, dateRead };
+// toRead = the "to-read" and "currently-reading" shelves (A7), normalized to
+// { title, author, pages, shelf }. Other shelves are dropped.
 // Only the known Goodreads column names are read from each row, so hostile
 // column names (__proto__, constructor, …) can never flow into a book object.
+const PILE_SHELVES = new Set(['to-read', 'currently-reading']);
+
 const parseGoodreadsStream = (stream) =>
   new Promise((res, rej) => {
     const books = [];
+    const toRead = [];
     let rows = 0;
     let settled = false;
     const parser = csvParser();
@@ -51,24 +56,34 @@ const parseGoodreadsStream = (stream) =>
         if (++rows > MAX_ROWS()) {
           return fail(new Error(`CSV has too many rows (max ${MAX_ROWS()})`));
         }
-        if ((row['Exclusive Shelf'] || '').trim().toLowerCase() !== 'read') return;
-        books.push({
-          title: row['Title']?.trim() || '(Untitled)',
-          author: row['Author']?.trim() || 'Unknown',
-          myRating: parseInt(row['My Rating'] || '0', 10) || 0,
-          pages: parseInt(row['Number of Pages'] || '0', 10) || 0,
-          dateRead: parseDate(row['Date Read'])
-        });
+        const shelf = (row['Exclusive Shelf'] || '').trim().toLowerCase();
+        const title = row['Title']?.trim() || '(Untitled)';
+        const author = row['Author']?.trim() || 'Unknown';
+        const pages = Math.max(0, parseInt(row['Number of Pages'] || '0', 10) || 0);
+        if (shelf === 'read') {
+          books.push({
+            title,
+            author,
+            myRating: parseInt(row['My Rating'] || '0', 10) || 0,
+            pages,
+            dateRead: parseDate(row['Date Read'])
+          });
+        } else if (PILE_SHELVES.has(shelf)) {
+          toRead.push({ title, author, pages, shelf });
+        }
       })
       .on('error', (e) => fail(new Error('CSV parse failed: ' + e.message)))
       .on('end', () => {
         if (settled) return;
         settled = true;
-        res(books);
+        res({ books, toRead });
       });
   });
 
-// Parse an uploaded CSV held in memory (no file is ever written to disk).
-const parseGoodreadsBuffer = (buffer) => parseGoodreadsStream(Readable.from(buffer));
+// Full parse of an uploaded CSV held in memory (no file is ever written to disk).
+const parseGoodreadsFull = (buffer) => parseGoodreadsStream(Readable.from(buffer));
 
-module.exports = { parseGoodreadsBuffer };
+// Read shelf only (the pre-1.4.0 API, kept for callers and tests).
+const parseGoodreadsBuffer = async (buffer) => (await parseGoodreadsFull(buffer)).books;
+
+module.exports = { parseGoodreadsBuffer, parseGoodreadsFull };

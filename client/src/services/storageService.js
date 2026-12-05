@@ -1,6 +1,7 @@
 // All keys this app stores in the browser. Cleared together on logout.
 const APP_KEYS = [
   'readingData',
+  'toRead',
   'stats',
   'userEmail',
   'userName',
@@ -44,6 +45,7 @@ const storageService = {
           credentials: 'include',
           body: JSON.stringify({
             readingData,
+            toRead: Array.isArray(payload.toRead) ? payload.toRead : [],
             stats: payload.stats,
             goalProgress: payload.goalProgress,
           }),
@@ -57,6 +59,9 @@ const storageService = {
 
       // Guest: store locally only.
       localStorage.setItem('readingData', JSON.stringify(readingData));
+      if (payload.toRead) {
+        localStorage.setItem('toRead', JSON.stringify(payload.toRead));
+      }
       localStorage.setItem('stats', JSON.stringify(payload.stats));
       if (payload.goalProgress) {
         localStorage.setItem('goalProgress', JSON.stringify(payload.goalProgress));
@@ -77,6 +82,7 @@ const storageService = {
           const data = await response.json();
           return {
             readingData: Array.isArray(data.readingData) ? data.readingData : [],
+            toRead: Array.isArray(data.toRead) ? data.toRead : [],
             stats: data.stats || {},
             goals: data.goals || null,
           };
@@ -86,9 +92,11 @@ const storageService = {
 
       // Guest: read local storage.
       const readingData = localStorage.getItem('readingData');
+      const toRead = localStorage.getItem('toRead');
       const stats = localStorage.getItem('stats');
       return {
         readingData: readingData ? JSON.parse(readingData) : [],
+        toRead: toRead ? JSON.parse(toRead) : [],
         stats: stats ? JSON.parse(stats) : {},
         goals: null,
       };
@@ -101,6 +109,7 @@ const storageService = {
   clearData: async () => {
     try {
       localStorage.removeItem('readingData');
+      localStorage.removeItem('toRead');
       localStorage.removeItem('stats');
       const { isAuthenticated } = await storageService.checkAuth();
       if (isAuthenticated) {

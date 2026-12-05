@@ -162,3 +162,11 @@ body.light-theme .no-goal-history {
   .year-stats { padding: 0.8rem; }
   .year-stats p { font-size: 0.75rem; }
 }
+/* A7 feature 1: pace-to-goal card */
+.yearly-progress-page .pace-status {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.yearly-progress-page .pace-status.on-track { color: var(--current-link); }
+.yearly-progress-page .pace-status.behind { color: var(--current-text); }
