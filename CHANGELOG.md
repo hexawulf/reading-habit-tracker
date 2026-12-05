@@ -20,7 +20,8 @@
   - bcrypt cost 10 → 12; login for an unknown user takes as long as a wrong
     password.
 - CI and release fail on any high or critical `npm audit` advisory (root and
-  client).
+  client), with no exceptions: the client's dev-only cross-spawn is 7.1.2,
+  which fixes three critical Windows-only advisories.
 
 ### Added
 - **Try the demo library**: a synthetic library of public-domain classics,
