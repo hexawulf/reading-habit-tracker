@@ -2,7 +2,38 @@
 
 ## [Unreleased]
 
+### Security
+- Audit 2026-12-05 ([docs/security/SECURITY_AUDIT_2026-12-05.md](docs/security/SECURITY_AUDIT_2026-12-05.md)),
+  no open Critical or High findings:
+  - Register, login and Google sign-in are rate limited (20 per 15 minutes
+    per IP); before, only uploads were.
+  - CORS fails closed: production without `CLIENT_URL` sends no CORS
+    headers (before, it allowed `http://localhost:3000` with credentials).
+  - An Origin check answers 403 to state-changing requests from a foreign
+    origin.
+  - Google ID tokens are checked for revocation.
+  - 5xx responses never return internal error messages.
+  - Saved data rejects `__proto__` / `constructor` keys and non-object stats.
+  - CSV uploads stop at 100 000 rows.
+  - bcrypt cost 10 → 12; login for an unknown user takes as long as a wrong
+    password.
+- CI and release fail on any high or critical `npm audit` advisory (root and
+  client).
+
 ### Added
+- **Try the demo library**: a synthetic library of public-domain classics,
+  loaded in the browser only, with a "Demo data · Clear demo" badge in the
+  header. Demo data is never saved to an account.
+- **Signed, verifiable releases**: a `v*` tag runs the full gate (audit,
+  lint, type gate, Jest, Vitest, build, E2E, tag = package.json version)
+  before it publishes a server + client tarball, CycloneDX SBOMs (root and
+  client) and `SHA256SUMS`, all with GitHub build-provenance attestations.
+  CI dry-runs the asset steps and a lean `npm ci --omit=dev` install smoke on
+  every pull request.
+- **Runtime Firebase web config**: the client fetches `/config.json`
+  (`FIREBASE_WEB_*` in the server `.env`), so one release build deploys
+  anywhere.
+- Type gate: `tsc --checkJs` over the server and `shared/` in CI.
 - **Pace to goal** on Yearly Progress: the year-end projection at your
   current pace, and the books per week still needed for the yearly goal.
 - **To-Read Pile** view (`/to-read`): books on the Goodreads `to-read` and
@@ -14,6 +45,17 @@
 - **Book search and filters** on Recent Books: title/author search
   (case- and accent-insensitive, every word must match), a read-year filter
   and a "No books match" state with Clear filters.
+
+### Changed
+- Major upgrades: Express 5, React 19, Recharts 3, react-icons 5, multer 2,
+  connect-mongo 6 (sessions from 1.3.1 stay valid), Jest 30, supertest 7,
+  ESLint 10. `dotenv` was dropped for Node's built-in
+  `process.loadEnvFile`.
+
+### Removed
+- Clutter files, dead exports and fields, and the temporary stats
+  recalculation tool. Internal host names and home paths are gone from the
+  repository.
 
 ### Performance
 - First load is about a third of the JavaScript it was: the entry bundle
@@ -34,15 +76,16 @@
   underlined in the theme link colour.
 
 ### Tests
-- E2E grew from 8 guest smoke tests to 21: malformed CSV error state, demo
+- E2E grew from 8 guest smoke tests to 23 (local run): malformed CSV error state, demo
   library, 1.4.0 features, local register → upload → reload → second browser
   → delete → logout on in-memory MongoDB, demo never saved to an account, a
   v1.3.1 account and v1.3.1 browser storage load intact, wrong password,
   account isolation, axe WCAG 2.1 AA in both themes and 390 px geometry
-  checks (bounding boxes and elementFromPoint hit-tests).
+  checks (bounding boxes and elementFromPoint hit-tests), keyboard use of the
+  header, and on-demand loading of the sign-in and chart code.
 - `npm run test:e2e` fails when any test is skipped or fewer than the
   expected number ran (`e2e/assert-results.mjs`), not only on failures.
-- `npm run test:e2e:live` runs only the 12 read-only tests tagged `@live`; a
+- `npm run test:e2e:live` runs only the 14 read-only tests tagged `@live`; a
   guard aborts and fails on any non-GET request to the live site. Before
   1.4.0 the live suite's two guest-upload tests sent POST /api/upload to the
   live site (guest uploads are parsed in memory and not stored).

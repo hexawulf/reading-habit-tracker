@@ -1,6 +1,12 @@
 import React, { useEffect } from 'react';
 import './AboutModal.css';
 
+// A10: kept in sync with package.json, CHANGELOG and README by
+// tests/version-sync.test.js; the release commit bumps all four.
+export const APP_VERSION = '1.3.1';
+const RELEASED = 'November 2026';
+const RELEASE_NOTES_URL = `https://github.com/hexawulf/reading-habit-tracker/releases/tag/v${APP_VERSION}`;
+
 const AboutModal = ({ onClose }) => {
   // Close on Escape for keyboard accessibility.
   useEffect(() => {
@@ -25,8 +31,8 @@ const AboutModal = ({ onClose }) => {
         <h2>About Reading Habit Tracker</h2>
         <p>A web application for tracking and visualizing your reading habits using Goodreads export data.</p>
 
-        <p>Version 1.3.1</p>
-        <p>Released: November 2026</p>
+        <p>Version {APP_VERSION}</p>
+        <p>Released: {RELEASED}</p>
 
         <h3>Overview</h3>
         <p>
@@ -64,13 +70,20 @@ const AboutModal = ({ onClose }) => {
           <li><strong>Styling:</strong> Custom CSS</li>
         </ul>
 
-        <h3>What's new in 1.3.1</h3>
+        <h3>What's new in {APP_VERSION}</h3>
         <ul>
-          <li>Canonical 0xWulf teal look: slate surfaces, teal actions and links, and a new MB logo and favicons</li>
-          <li>Safer start-up: the server refuses to run without a session secret</li>
-          <li>Test and development guards that keep test runs away from the live database</li>
-          <li>robots.txt and sitemap.xml are served as real files</li>
+          <li>Try the demo library: explore every view without a Goodreads export or an account</li>
+          <li>To-Read Pile: your to-read and currently-reading shelves, with book and page totals</li>
+          <li>Search and filter your books by title, author, rating and year read</li>
+          <li>Pace to Goal: a year-end projection and the books per week you still need</li>
+          <li>Faster first load, keyboard-friendly header and better contrast in both themes</li>
+          <li>Security hardening: sign-in rate limits, an Origin check and stronger password hashing</li>
         </ul>
+        <p>
+          <a href={RELEASE_NOTES_URL} target="_blank" rel="noopener noreferrer">
+            Full release notes for {APP_VERSION}
+          </a>
+        </p>
 
         <h3>Contact</h3>
         <p>
