@@ -209,5 +209,3 @@ router.delete('/api/user/data', async (req, res) => {
 });
 
 module.exports = router;
-module.exports.validateBooks = validateBooks;
-module.exports.MAX_BOOKS = MAX_BOOKS;

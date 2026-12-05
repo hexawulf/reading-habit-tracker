@@ -24,9 +24,7 @@
   margin-bottom: 20px;
 }
 
-.file-input {
-  display: none;
-}
+/* .file-input { display: none; } lives in components/DataManagement.css (identical rule, single source). */
 
 .file-button {
   background-color: var(--current-background); /* Themed to look like a button on page bg */

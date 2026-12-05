@@ -124,16 +124,21 @@ const Dashboard = () => {
     );
   }
   
+  // Empty state: shown inside the dashboard shell (the h1 stays, so first-time
+  // visitors get a clear call to action instead of a zero-filled page).
   if (!stats || !readingData) {
     return (
-      <div className="no-data">
-        <h2>No Reading Data Available</h2>
-        <p>Please upload your Goodreads export file to get started.</p>
-        {/* FIXED: Removed inline style */}
-        <Link to="/upload" className="btn btn-primary">Upload File</Link>
+      <div className="dashboard">
+        <h1>Reading Dashboard</h1>
+        <div className="empty-state-panel">
+          <h2>No reading data yet</h2>
+          <p>Upload your Goodreads export CSV to see your dashboard, or try the demo library.</p>
+          <Link to="/upload" className="btn btn-primary">Upload your Goodreads CSV</Link>
+        </div>
       </div>
     );
   }
+  const hasBooks = readingData.length > 0;
   
   // Safe accessors — never mutate context state directly
   const readingPace = stats.readingPace || { booksPerMonth: 0, booksPerYear: 0, pagesPerDay: 0 };
@@ -195,7 +200,15 @@ const Dashboard = () => {
   return (
     <div className="dashboard">
       <h1>Reading Dashboard</h1>
-      
+
+      {!hasBooks && (
+        <div className="empty-state-panel">
+          <h2>No reading data yet</h2>
+          <p>Upload your Goodreads export CSV to see your dashboard, or try the demo library.</p>
+          <Link to="/upload" className="btn btn-primary">Upload your Goodreads CSV</Link>
+        </div>
+      )}
+
       {/* Grouping Key Statistics */}
       <div className="stats-group-container" style={cardStyles}>
         <h2>Key Statistics</h2>
