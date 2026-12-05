@@ -17,16 +17,23 @@
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
-const rateLimit = require('express-rate-limit');
+// Same CJS/ESM types mismatch as helmet: callable at runtime, not per d.ts.
+const rateLimit = /** @type {any} */ (require('express-rate-limit'));
 const logger = require('../logger');
 const User = require('../../models/User');
-const { parseGoodreadsBuffer } = require('../csv/goodreads');
+const { parseGoodreadsFull, NOT_GOODREADS } = require('../csv/goodreads');
 const { generateStats } = require('../../shared/stats');
 
 const router = express.Router();
 
-// Validate a saved book array (RH-10). Returns an error string, or null.
+// Validate a saved book array (RH-10, hardened A2-6). Returns an error string,
+// or null. Keys like __proto__/constructor/prototype are rejected outright so a
+// crafted JSON body can never pollute prototypes on the way into MongoDB.
 const MAX_BOOKS = 20000;
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+function hasDangerousKeys(obj) {
+  return Object.keys(obj).some((k) => DANGEROUS_KEYS.has(k));
+}
 function validateBooks(books) {
   if (!Array.isArray(books)) {
     return 'readingData must be an array';
@@ -38,11 +45,46 @@ function validateBooks(books) {
     if (b === null || typeof b !== 'object' || Array.isArray(b)) {
       return 'Each book must be an object';
     }
+    if (hasDangerousKeys(b)) return 'Invalid book fields';
     if (b.title !== undefined && typeof b.title !== 'string') return 'Invalid book title';
     if (b.author !== undefined && typeof b.author !== 'string') return 'Invalid book author';
     if (b.myRating !== undefined && typeof b.myRating !== 'number') return 'Invalid book rating';
     if (b.pages !== undefined && typeof b.pages !== 'number') return 'Invalid page count';
   }
+  return null;
+}
+
+// A7: validate the to-read pile items (same rules as books, plus a shelf
+// string limited to the two known values).
+function validateShelfItems(items) {
+  if (!Array.isArray(items)) {
+    return 'toRead must be an array';
+  }
+  if (items.length > MAX_BOOKS) {
+    return `Too many to-read items (max ${MAX_BOOKS})`;
+  }
+  for (const item of items) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+      return 'Each to-read item must be an object';
+    }
+    if (hasDangerousKeys(item)) return 'Invalid to-read fields';
+    if (item.title !== undefined && typeof item.title !== 'string') return 'Invalid title';
+    if (item.author !== undefined && typeof item.author !== 'string') return 'Invalid author';
+    if (item.pages !== undefined && typeof item.pages !== 'number') return 'Invalid page count';
+    if (item.shelf !== undefined && !['to-read', 'currently-reading'].includes(item.shelf)) {
+      return 'Invalid shelf';
+    }
+  }
+  return null;
+}
+
+// The stats payload must be a plain object (A2-6); anything else is rejected.
+function validateStats(stats) {
+  if (stats === undefined) return null;
+  if (stats === null || typeof stats !== 'object' || Array.isArray(stats)) {
+    return 'stats must be an object';
+  }
+  if (hasDangerousKeys(stats)) return 'Invalid stats fields';
   return null;
 }
 
@@ -84,28 +126,38 @@ router.post('/api/upload', uploadLimiter, (req, res) => {
       }
 
       try {
-        const books = await parseGoodreadsBuffer(req.file.buffer);
-        if (!Array.isArray(books)) {
+        // A7: the full parse also returns the to-read pile.
+        const parsed = await parseGoodreadsFull(req.file.buffer);
+        if (!parsed || !Array.isArray(parsed.books)) {
           logger.error('Failed to parse books data from CSV');
           throw new Error('Failed to parse books data');
         }
+        const books = parsed.books;
+        const toRead = Array.isArray(parsed.toRead) ? parsed.toRead : [];
 
         const stats = generateStats(books);
 
         if (req.session?.userId) {
           await User.updateOne(
             { _id: req.session.userId },
-            { $set: { 'readingData.books': books, 'readingData.stats': stats } }
+            { $set: { 'readingData.books': books, 'readingData.stats': stats, 'readingData.toRead': toRead } }
           ).exec();
           logger.info('User data updated after CSV upload', { userId: String(req.session.userId), booksCount: books.length });
         } else {
           logger.info('Guest CSV parsed in memory', { booksCount: books.length });
         }
 
-        return res.json({ data: { books, stats } });
+        return res.json({ data: { books, stats, toRead } });
       } catch (parseError) {
         logger.warn('Error parsing CSV', { message: parseError.message });
-        return res.status(400).json({ error: 'Failed to parse CSV file. Please ensure it is a valid Goodreads export.' });
+        // Surface the row-cap (A2-7) and header-check (A8) messages; they are
+        // built from fixed strings and column names, never from cell data.
+        // Everything else stays generic.
+        const m = parseError.message || '';
+        const msg = /too many rows/i.test(m) || m.startsWith(NOT_GOODREADS)
+          ? parseError.message
+          : 'Failed to parse CSV file. Please ensure it is a valid Goodreads export.';
+        return res.status(400).json({ error: msg });
       }
     } catch (err) {
       logger.error('Upload processing error', { message: err.message });
@@ -130,10 +182,15 @@ router.get('/api/user/data', async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    // Mongoose's inferred type for the nested readingData object is imprecise;
+    // cast once instead of at every access.
+    const rd = /** @type {any} */ (user).readingData;
     res.json({
-      readingData: user.readingData.books || [],
-      stats: user.readingData.stats || {},
-      goals: user.readingData.goals || { yearly: 52, monthly: 4 }
+      readingData: rd.books || [],
+      // A7: 1.3.1 documents have no toRead — default to [] (no data dropped).
+      toRead: Array.isArray(rd.toRead) ? rd.toRead : [],
+      stats: rd.stats || {},
+      goals: rd.goals || { yearly: 52, monthly: 4 }
     });
   } catch (err) {
     logger.error('GET /api/user/data error:', { error: err, userId: req.session.userId });
@@ -147,13 +204,25 @@ router.post('/api/user/data', async (req, res) => {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    // Validate the book array before touching the database (RH-10).
-    const { readingData, stats, goalProgress } = req.body;
+    // Validate the book array before touching the database (RH-10, A2-6).
+    const { readingData, toRead, stats, goalProgress } = req.body;
     if (readingData !== undefined) {
       const validationError = validateBooks(readingData);
       if (validationError) {
         return res.status(400).json({ error: validationError });
       }
+    }
+    // A7: the to-read pile gets the same validation (array of plain objects
+    // with the expected fields and no dangerous keys).
+    if (toRead !== undefined) {
+      const toReadError = validateShelfItems(toRead);
+      if (toReadError) {
+        return res.status(400).json({ error: toReadError });
+      }
+    }
+    const statsError = validateStats(stats);
+    if (statsError) {
+      return res.status(400).json({ error: statsError });
     }
 
     const user = await User.findById(req.session.userId);
@@ -162,17 +231,21 @@ router.post('/api/user/data', async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    const rd = /** @type {any} */ (user).readingData;
     if (Array.isArray(readingData)) {
-      user.readingData.books = readingData;
+      rd.books = readingData;
+    }
+    if (Array.isArray(toRead)) {
+      rd.toRead = toRead;
     }
     if (stats) {
-      user.readingData.stats = stats;
+      rd.stats = stats;
     }
     if (goalProgress?.yearly?.target) {
-      user.readingData.goals.yearly = goalProgress.yearly.target;
+      rd.goals.yearly = goalProgress.yearly.target;
     }
     if (goalProgress?.monthly?.target) {
-      user.readingData.goals.monthly = goalProgress.monthly.target;
+      rd.goals.monthly = goalProgress.monthly.target;
     }
 
     await user.save();
@@ -194,8 +267,9 @@ router.delete('/api/user/data', async (req, res) => {
       logger.warn('Attempt to delete user data but user not found in DB', { sessionUserId: req.session.userId });
       return res.status(404).json({ error: 'User not found' });
     }
-    user.readingData = {
+    /** @type {any} */ (user).readingData = {
       books: [],
+      toRead: [],
       stats: {},
       goals: { yearly: 52, monthly: 4 }
     };
@@ -209,5 +283,3 @@ router.delete('/api/user/data', async (req, res) => {
 });
 
 module.exports = router;
-module.exports.validateBooks = validateBooks;
-module.exports.MAX_BOOKS = MAX_BOOKS;

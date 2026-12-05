@@ -1,5 +1,5 @@
 // HAZARD: this file is the production PM2 process (app name "mybooks")
-// on piapps, bound to 127.0.0.1:5003 and using the live Atlas database
+// on the production host, bound to 127.0.0.1:5003 and using the live Atlas database
 // via the clone's .env. Do not start or restart it from a dev checkout
 // by accident. Do not run `npm test` or the Vite dev server against
 // port 5003 in the live clone — tests must use a loopback in-memory

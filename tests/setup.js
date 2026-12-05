@@ -24,6 +24,9 @@ const DB_SUITES = [
   'security-hotfix.test.js',
   'hardening.test.js',
   'static.test.js',
+  'connect-mongo-upgrade.test.js',
+  'a2-hardening.test.js',
+  'a7-toread.test.js',
 ];
 
 const testPath = expect.getState().testPath || '';

@@ -1,12 +1,19 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import './Header.css';
-import Auth from './Auth';
+// C1: the sign-in dialog's JS (and the Firebase SDK it imports) loads only
+// when it is opened. Its CSS stays eager, in the same cascade position as
+// before (Auth.css also holds a global button:hover rule).
+import './Auth.css';
 import AboutModal from './AboutModal';
 import storageService from '../services/storageService';
+import { useReadingData } from '../context/ReadingDataContext';
 import { FiInfo, FiGithub, FiUser, FiLogOut, FiSettings, FiSun, FiMoon } from 'react-icons/fi'; // Added icons
 
+const Auth = lazy(() => import('./Auth'));
+
 const Header = () => { // Removed toggleSidebar prop
+  const { isDemo, clearAllData } = useReadingData();
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
@@ -84,21 +91,32 @@ const Header = () => { // Removed toggleSidebar prop
         </Link>
         
         <nav className="header-nav-items"> {/* Renamed class for clarity */}
-          <span 
-            className="nav-link about-icon" 
-            onClick={toggleAboutModal} 
+          {isDemo && (
+            <span className="demo-badge" title="You are viewing built-in demo data. It is not saved anywhere.">
+              Demo data
+              <button type="button" className="demo-clear" onClick={clearAllData}>Clear demo</button>
+            </span>
+          )}
+          {/* D1: real buttons, so Tab reaches them and Enter/Space work. */}
+          <button
+            type="button"
+            className="nav-link nav-button about-icon"
+            onClick={toggleAboutModal}
             title="About Reading Tracker"
+            aria-label="About Reading Tracker"
           >
-            <FiInfo />
-          </span>
-          <span 
-            className="nav-link theme-toggle-icon"
+            <FiInfo aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="nav-link nav-button theme-toggle-icon"
             onClick={toggleTheme}
             title={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            style={{ cursor: 'pointer', marginLeft: '10px' }} 
+            aria-label={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            style={{ marginLeft: '10px' }}
           >
-            {theme === 'dark' ? <FiSun /> : <FiMoon />}
-          </span>
+            {theme === 'dark' ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
+          </button>
           <a
             href="https://github.com/hexawulf/reading-habit-tracker" 
             target="_blank" 
@@ -124,9 +142,9 @@ const Header = () => { // Removed toggleSidebar prop
                 <Link to="/settings" className="dropdown-item" onClick={() => setShowUserDropdown(false)}>
                   <FiSettings /> Settings
                 </Link>
-                <div className="dropdown-item" onClick={handleLogout} style={{cursor: 'pointer'}}>
-                  <FiLogOut /> Logout
-                </div>
+                <button type="button" className="dropdown-item dropdown-button" onClick={handleLogout}>
+                  <FiLogOut aria-hidden="true" /> Logout
+                </button>
               </div>
             )}
           </div>
@@ -136,7 +154,9 @@ const Header = () => { // Removed toggleSidebar prop
       {showAuthModal && !isAuthenticated && (
         <div className="auth-modal-overlay" onClick={() => setShowAuthModal(false)}>
           <div className="auth-modal" onClick={e => e.stopPropagation()}>
-            <Auth onClose={() => setShowAuthModal(false)} />
+            <Suspense fallback={<p className="auth-loading" role="status">Loading sign-in…</p>}>
+              <Auth onClose={() => setShowAuthModal(false)} />
+            </Suspense>
           </div>
         </div>
       )}

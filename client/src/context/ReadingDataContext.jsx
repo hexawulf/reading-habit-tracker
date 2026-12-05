@@ -61,6 +61,11 @@ export const ReadingDataProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [goals, setGoals] = useState({ yearly: 52, monthly: 4 });
   const [goalProgress, setGoalProgress] = useState({ ...EMPTY_GOAL_PROGRESS });
+  // A6: true while the built-in demo library is shown. Demo data is
+  // client-side only and never persisted or sent to the server.
+  const [isDemo, setIsDemo] = useState(false);
+  // A7: the to-read pile (to-read / currently-reading shelves).
+  const [toRead, setToRead] = useState([]);
 
   useEffect(() => {
     const loadLocalData = async () => {
@@ -78,6 +83,10 @@ export const ReadingDataProvider = ({ children }) => {
           ? { yearly: saved.goals.yearly, monthly: saved.goals.monthly }
           : { yearly: 52, monthly: 4 };
         setGoals(savedGoals);
+
+        if (Array.isArray(saved?.toRead)) {
+          setToRead(saved.toRead);
+        }
 
         if (books.length > 0) {
           const freshStats = calculateStats(books);
@@ -106,17 +115,28 @@ export const ReadingDataProvider = ({ children }) => {
         : Array.isArray(data)
         ? data
         : readingData;
+      // A7: an upload response also carries the to-read pile. A new upload
+      // without one empties the pile; re-processing the current books keeps it.
+      const toReadToProcess = Array.isArray(data?.toRead)
+        ? data.toRead
+        : data?.books || Array.isArray(data)
+        ? []
+        : toRead;
       const calculatedStats = calculateStats(booksToProcess);
       const calculatedGoalProgress = calculateGoalProgress(booksToProcess, goals);
 
       setReadingData(booksToProcess);
+      setToRead(toReadToProcess);
       setStats(calculatedStats);
       setGoalProgress(calculatedGoalProgress);
+      setIsDemo(false);
 
       storageService.saveData({
         readingData: booksToProcess,
+        toRead: toReadToProcess,
         stats: calculatedStats,
-        goalProgress: calculatedGoalProgress
+        goalProgress: calculatedGoalProgress,
+        demo: false
       });
     } catch (err) {
       console.error('Error in processReadingData:', err);
@@ -133,46 +153,55 @@ export const ReadingDataProvider = ({ children }) => {
     const newGoalProgress = calculateGoalProgress(readingData, newGoals);
     setGoalProgress(newGoalProgress);
 
-    // Persist the goals so they survive a reload (RH-09).
-    storageService.saveData({ readingData, stats, goalProgress: newGoalProgress });
+    // Persist the goals so they survive a reload (RH-09). While the demo is
+    // loaded, saveData's demo guard keeps the books out of any account.
+    storageService.saveData({ readingData, toRead, stats, goalProgress: newGoalProgress, demo: isDemo });
   };
 
   const clearAllData = () => {
     storageService.clearData();
     setReadingData([]);
+    setToRead([]);
     setStats({ ...EMPTY_STATS });
     setGoalProgress({ ...EMPTY_GOAL_PROGRESS });
+    setIsDemo(false);
   };
 
-  const forceClearAndRecalculate = () => {
-    storageService.clearData();
-    if (readingData && readingData.length > 0) {
-      const freshStats = calculateStats(readingData);
-      const freshGoalProgress = calculateGoalProgress(readingData, goals);
-      setStats(freshStats);
-      setGoalProgress(freshGoalProgress);
-      storageService.saveData({
-        readingData,
-        stats: freshStats,
-        goalProgress: freshGoalProgress
-      });
-    } else {
-      setStats({ ...EMPTY_STATS });
-      setGoalProgress({ ...EMPTY_GOAL_PROGRESS });
+  // A6: load the built-in synthetic demo library (static file, client-side
+  // only). Never persisted, never sent to the server.
+  const loadDemo = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/demo-library.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error('Demo library is unavailable');
+      const books = await res.json();
+      if (!Array.isArray(books) || books.length === 0) throw new Error('Demo library is empty');
+      setReadingData(books);
+      setToRead([]); // the demo library has no pile
+      setStats(calculateStats(books));
+      setGoalProgress(calculateGoalProgress(books, goals));
+      setIsDemo(true);
+      setError(null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   const contextValue = {
     readingData,
+    toRead,
     stats,
     loading,
     error,
     goals,
     goalProgress,
+    isDemo,
     processReadingData,
     updateGoals,
     clearAllData,
-    forceClearAndRecalculate
+    loadDemo
   };
 
   return (

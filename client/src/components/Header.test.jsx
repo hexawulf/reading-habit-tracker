@@ -13,6 +13,15 @@ vi.mock('../services/storageService', () => ({
   },
 }));
 
+// A6: Header reads the demo flag from the reading-data context.
+const { demoState, mockClearAllData } = vi.hoisted(() => ({
+  demoState: { value: false },
+  mockClearAllData: vi.fn(),
+}));
+vi.mock('../context/ReadingDataContext', () => ({
+  useReadingData: () => ({ isDemo: demoState.value, clearAllData: mockClearAllData }),
+}));
+
 vi.mock('./Auth', () => ({
   default: () => <div data-testid="auth-modal">Auth Modal Content</div>,
 }));
@@ -45,6 +54,20 @@ const renderHeader = () =>
     </MemoryRouter>
   );
 
+// A6: the demo badge renders only while the demo library is loaded.
+test('shows the Demo data badge with a Clear demo button only in demo mode', () => {
+  storageService.checkAuth.mockResolvedValue({ isAuthenticated: false, user: null });
+  demoState.value = true;
+  const first = renderHeader();
+  expect(screen.getByText('Demo data')).toBeInTheDocument();
+  fireEvent.click(screen.getByText('Clear demo'));
+  expect(mockClearAllData).toHaveBeenCalledTimes(1);
+  first.unmount();
+  demoState.value = false;
+  renderHeader();
+  expect(screen.queryByText('Demo data')).not.toBeInTheDocument();
+});
+
 // Set the mocked auth state the server would return.
 const setAuth = (isAuthenticated, user = null) => {
   storageService.checkAuth.mockResolvedValue({ isAuthenticated, user });
@@ -76,7 +99,8 @@ describe('Header Component', () => {
       const userIcon = await screen.findByTitle('Account');
       fireEvent.click(userIcon);
 
-      expect(screen.getByTestId('auth-modal')).toBeInTheDocument();
+      // C1: Auth is lazy-loaded, so the dialog appears after the chunk resolves.
+      expect(await screen.findByTestId('auth-modal')).toBeInTheDocument();
     });
 
     test('shows the user dropdown when an authenticated user clicks the account button', async () => {
@@ -146,5 +170,24 @@ describe('Header Component', () => {
 
     fireEvent.click(screen.getByText('Close About'));
     expect(screen.queryByTestId('about-modal')).not.toBeInTheDocument();
+  });
+});
+
+// D1: the header controls are real buttons, so they are reachable with Tab and
+// work with Enter/Space (they were <span onClick> / <div onClick> before).
+describe('D1 header controls are keyboard-accessible buttons', () => {
+  test('About and theme toggle are buttons with accessible names', async () => {
+    storageService.checkAuth.mockResolvedValue({ isAuthenticated: false, user: null });
+    renderHeader();
+    expect(screen.getByRole('button', { name: 'About Reading Tracker' })).toHaveAttribute('type', 'button');
+    const theme = screen.getByRole('button', { name: /Switch to (Light|Dark) Mode/ });
+    expect(theme).toHaveAttribute('type', 'button');
+  });
+
+  test('Logout in the account menu is a button', async () => {
+    storageService.checkAuth.mockResolvedValue({ isAuthenticated: true, user: { name: 'Test User' } });
+    renderHeader();
+    fireEvent.click(await screen.findByTitle('Test User'));
+    expect(screen.getByRole('button', { name: /Logout/ })).toBeInTheDocument();
   });
 });

@@ -24,9 +24,7 @@
   margin-bottom: 20px;
 }
 
-.file-input {
-  display: none;
-}
+/* .file-input { display: none; } lives in components/DataManagement.css (identical rule, single source). */
 
 .file-button {
   background-color: var(--current-background); /* Themed to look like a button on page bg */
@@ -90,12 +88,14 @@
 }
 
 .instructions-card a {
-  color: #4CAF50;
-  text-decoration: none;
+  /* A8 (WCAG AA): themed link colour, underlined so it is not told apart from
+     the surrounding text by colour alone (was green #4CAF50, 2.8:1). */
+  color: var(--current-link);
+  text-decoration: underline;
 }
 
 .instructions-card a:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 /* Additional styling for form elements */
@@ -124,3 +124,6 @@ p {
     margin-top: 5px;
   }
 }
+/* A6: demo call-to-action under the upload form. */
+.demo-cta { margin-top: 14px; text-align: center; }
+.demo-cta p { margin: 0; }

@@ -17,11 +17,31 @@
 
 const express = require('express');
 const bcrypt = require('bcrypt');
+// Same CJS/ESM types mismatch as helmet: callable at runtime, not per d.ts.
+const rateLimit = /** @type {any} */ (require('express-rate-limit'));
 const { getApps } = require('firebase-admin/app');
 const logger = require('../logger');
 const User = require('../../models/User');
 
 const router = express.Router();
+
+// A2-1 (audit 2026-12-05): brute-force protection on the auth endpoints. Only
+// /api/upload was limited before. 20 requests per 15 minutes per IP; honours
+// `trust proxy` like the upload limiter.
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts from this IP. Please try again later.' }
+});
+
+// A2: bcrypt cost factor. 12 ≈ 250-400 ms per hash — strong against offline
+// cracking without making login feel slow.
+const BCRYPT_COST = 12;
+// Compared against when the username does not exist, so the response time of
+// a failed login does not reveal whether the account exists (A2-9).
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password-timing-equalizer', BCRYPT_COST);
 
 // Validate auth request bodies. Returns an error string, or null if valid.
 // `mode` is 'register' (strict length) or 'login' (type-only, so existing
@@ -46,7 +66,7 @@ function validateCredentials(body, mode) {
   return null;
 }
 
-router.post('/api/auth/register', async (req, res) => {
+router.post('/api/auth/register', authLimiter, async (req, res) => {
   try {
     const validationError = validateCredentials(req.body, 'register');
     if (validationError) {
@@ -61,7 +81,7 @@ router.post('/api/auth/register', async (req, res) => {
     }
 
     // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, BCRYPT_COST);
 
     // Create user
     const user = await User.create({
@@ -93,7 +113,7 @@ router.post('/api/auth/register', async (req, res) => {
 });
 
 // Login endpoint
-router.post('/api/auth/login', async (req, res) => {
+router.post('/api/auth/login', authLimiter, async (req, res) => {
   try {
     const validationError = validateCredentials(req.body, 'login');
     if (validationError) {
@@ -103,6 +123,8 @@ router.post('/api/auth/login', async (req, res) => {
     const { username, password } = req.body;
     const user = await User.findOne({ username });
     if (!user || !user.password) {
+      // Burn a comparison so timing does not reveal that the user is missing.
+      await bcrypt.compare(password, DUMMY_HASH);
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
@@ -127,7 +149,7 @@ router.post('/api/auth/login', async (req, res) => {
   }
 });
 
-router.post('/api/auth/google', async (req, res) => {
+router.post('/api/auth/google', authLimiter, async (req, res) => {
   try {
     const { token } = req.body;
     if (!token) {
@@ -142,7 +164,8 @@ router.post('/api/auth/google', async (req, res) => {
     // lazily so simply importing this module (e.g. in Jest) never eagerly
     // loads firebase-admin/auth and its ESM-only jose dependency.
     const { getAuth } = require('firebase-admin/auth');
-    const decodedToken = await getAuth().verifyIdToken(token);
+    // checkRevoked=true: a revoked (signed-out everywhere) token is rejected (A2-4).
+    const decodedToken = await getAuth().verifyIdToken(token, true);
     if (!decodedToken) {
       return res.status(401).json({ error: 'Invalid token' });
     }
@@ -250,4 +273,3 @@ router.post('/api/auth/logout', (req, res) => {
 });
 
 module.exports = router;
-module.exports.validateCredentials = validateCredentials;

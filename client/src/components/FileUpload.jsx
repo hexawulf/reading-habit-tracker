@@ -4,7 +4,7 @@ import './FileUpload.css';
 import { useReadingData } from '../context/ReadingDataContext';
 
 const FileUpload = () => {
-  const { processReadingData } = useReadingData();
+  const { processReadingData, loadDemo } = useReadingData();
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -50,9 +50,9 @@ const FileUpload = () => {
       }
 
       if (payload?.data) {
-        const { books, stats } = payload.data;
-        // Process and store the received books and stats
-        await processReadingData({ books: books || [], stats: stats || {} });
+        const { books, stats, toRead } = payload.data;
+        // Process and store the received books, stats and to-read pile (A7)
+        await processReadingData({ books: books || [], stats: stats || {}, toRead: toRead || [] });
         navigate('/');
       } else {
         throw new Error('Invalid response format from server');
@@ -102,6 +102,9 @@ const FileUpload = () => {
             {uploading ? 'Uploading...' : 'Upload File'}
           </button>
         </form>
+        <div className="demo-cta">
+          <p>No Goodreads export handy? <button type="button" className="btn btn-secondary" onClick={async () => { await loadDemo(); navigate('/'); }}>Try the demo library</button></p>
+        </div>
       </div>
 
       <div className="instructions-card">

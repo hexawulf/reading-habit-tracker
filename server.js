@@ -1,4 +1,11 @@
-require('dotenv').config();
+// Load .env when present, using Node's built-in loader (same semantics as the
+// dotenv package: existing environment variables win, a missing file is fine).
+// This replaces the dotenv dependency on Node >= 22.
+try {
+  process.loadEnvFile();
+} catch (err) {
+  if (err.code !== 'ENOENT') throw err;
+}
 const logger = require('./src/logger');
 const { assertSafeTestMongoUri, assertSessionSecret } = require('./src/safety');
 
@@ -6,13 +13,17 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const session = require('express-session');
-const MongoStore = require('connect-mongo');
-const helmet = require('helmet');
+// connect-mongo v6 is ESM-first: the store class is a named export.
+const { MongoStore } = require('connect-mongo');
+// helmet v8 ships ESM-style types; at runtime the CJS export is callable.
+const helmet = /** @type {any} */ (require('helmet'));
 const { initializeApp, cert, getApps } = require('firebase-admin/app');
 const path = require('path');
 
 const authRoutes = require('./src/routes/auth');
 const dataRoutes = require('./src/routes/data');
+const { corsOrigin } = require('./src/cors-origin');
+const { originCheck } = require('./src/middleware/originCheck');
 
 logger.info('✅ Winston logger initialized – startup check');
 
@@ -21,6 +32,8 @@ logger.info('✅ Winston logger initialized – startup check');
 // for tests does not require real credentials or call process.exit.
 function initFirebase() {
   if (getApps().length) return;
+  // Raw service-account JSON keys use snake_case; firebase-admin accepts them
+  // at runtime but its ServiceAccount type is camelCase, so cast at the call.
   const serviceAccount = {
     type: process.env.FIREBASE_TYPE,
     project_id: process.env.FIREBASE_PROJECT_ID,
@@ -35,7 +48,7 @@ function initFirebase() {
   };
 
   initializeApp({
-    credential: cert(serviceAccount)
+    credential: cert(/** @type {any} */ (serviceAccount))
   });
   logger.info('Firebase Admin initialized successfully');
 }
@@ -94,11 +107,13 @@ app.use(helmet({
   crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
 }));
 
-// Middleware
+// Middleware. CORS fails closed in production without CLIENT_URL (A2-2), and
+// state-changing cross-origin requests are rejected (A2-3).
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  origin: corsOrigin(),
   credentials: true
 }));
+app.use(originCheck);
 app.use(express.json({ limit: '2mb' }));
 const sessionStore = MongoStore.create({
   // Reuse the mongoose connection so tests and production share one client.
@@ -134,6 +149,30 @@ app.get('/healthz', (req, res) => {
   res.status(200).json({ ok: true, timestamp: new Date().toISOString() });
 });
 
+// A3 (release workflow): runtime Firebase WEB config. The client fetches
+// /config.json at start-up, so a CI-built release deploys as-is without
+// rebuilding the client. The web config is public by design (it ships in
+// every browser anyway); real values live only in the server environment,
+// never in the repo. Only set variables are returned; an empty object makes
+// the client fall back to its build-time config, so the current deploy keeps
+// working unchanged. connectSrc 'self' already allows this fetch.
+app.get('/config.json', (_req, res) => {
+  const web = {
+    apiKey: process.env.FIREBASE_WEB_API_KEY,
+    authDomain: process.env.FIREBASE_WEB_AUTH_DOMAIN,
+    projectId: process.env.FIREBASE_WEB_PROJECT_ID,
+    storageBucket: process.env.FIREBASE_WEB_STORAGE_BUCKET,
+    messagingSenderId: process.env.FIREBASE_WEB_MESSAGING_SENDER_ID,
+    appId: process.env.FIREBASE_WEB_APP_ID
+  };
+  const out = {};
+  for (const [key, value] of Object.entries(web)) {
+    if (value) out[key] = value;
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  res.json(out);
+});
+
 // Serve static files from the client build directory.
 // RH-11: hashed assets under /assets/ (Vite's output dir) are immutable and
 // cached for a year; everything else (the HTML shell) is no-cache so a deploy
@@ -153,7 +192,8 @@ app.use(express.static(staticDir, {
 
 // A missing file under /assets/ must 404, not fall through to the SPA shell
 // (otherwise a stale cached shell points at bundles that no longer exist).
-app.get('/assets/*', (req, res) => {
+// Express 5 (path-to-regexp v8) needs a named wildcard instead of '*'.
+app.get('/assets/*splat', (req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
@@ -167,7 +207,8 @@ app.get(['/robots.txt', '/sitemap.xml'], (req, res) => {
 });
 
 // SPA fallback: send index.html (no-cache) for non-API routes.
-app.get('*', (req, res) => {
+// Express 5 (path-to-regexp v8): '*' is no longer a valid wildcard.
+app.get('/*splat', (req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ error: 'API endpoint not found' });
   }
@@ -176,7 +217,7 @@ app.get('*', (req, res) => {
 });
 
 // Global error handler — must be registered before listen()
-app.use((err, req, res, _next) => {
+function errorHandler(err, req, res, _next) {
   const status = err.status || err.statusCode || 500;
   // 4xx errors are client/scanner noise — log at warn to keep error logs meaningful
   if (status >= 400 && status < 500) {
@@ -189,8 +230,13 @@ app.use((err, req, res, _next) => {
       ip: req.ip
     });
   }
-  res.status(status).json({ error: err.message || 'Unexpected server error. Please try again later.' });
-});
+  // Never leak internal error messages (mongoose/multer internals) on 5xx (A2-5).
+  const body = status >= 500
+    ? 'Unexpected server error. Please try again later.'
+    : (err.message || 'Unexpected server error. Please try again later.');
+  res.status(status).json({ error: body });
+}
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5003;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -229,6 +275,7 @@ if (require.main === module) {
 }
 
 module.exports = app; // For testing purposes
+module.exports.errorHandler = errorHandler; // unit-tested directly (A2-5)
 module.exports.start = start;
 module.exports.initFirebase = initFirebase;
 module.exports.connectMongo = connectMongo;

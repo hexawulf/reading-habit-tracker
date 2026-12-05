@@ -57,13 +57,14 @@
 }
 
 /* Button specific styles - assuming they should remain distinct */
+/* Canonical teal action color (same as .file-input-label below). */
 .export-button {
-  background-color: #4CAF50; /* Keep original or choose dark theme friendly green */
+  background-color: var(--night-owl-accent1);
   color: white;
 }
 
 .export-button:hover {
-  background-color: #3d9c40;
+  background-color: var(--accent-hover);
 }
 
 .export-button:disabled {
@@ -73,21 +74,12 @@
 }
 
 .clear-button {
-  background-color: #f44336; /* Keep original or choose dark theme friendly red */
+  background-color: #b91c1c; /* red-700: white text 6.5:1 (A8, WCAG AA) */
   color: white;
 }
 
 .clear-button:hover {
-  background-color: #d32f2f;
-}
-
-.action-button.warning-button {
-  background-color: #f0ad4e; /* Orange for warning */
-  color: white;
-}
-
-.action-button.warning-button:hover {
-  background-color: #ec971f;
+  background-color: #991b1b; /* red-800 */
 }
 
 .file-input-label {

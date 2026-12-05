@@ -70,8 +70,8 @@ describe('connectMongo test-mode guard', () => {
 
 describe('server.js session secret at load', () => {
   test('requiring server.js throws if SESSION_SECRET is empty', () => {
-    // Empty string is already set, so dotenv.config() will not override it
-    // from a local .env (dotenv does not override existing keys).
+    // Empty string is already set, so the .env loader will not override it
+    // from a local .env (existing keys win, as with the old dotenv dep).
     const result = spawnSync(
       process.execPath,
       ['-e', `

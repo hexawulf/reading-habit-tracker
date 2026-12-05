@@ -112,9 +112,7 @@ a {
   text-decoration: none;
   color: var(--current-link);
 }
-a:hover {
-  text-decoration: underline;
-}
+/* a:hover { text-decoration: underline; } lives in App.css (identical rule, single source). */
 
 ::selection {
   background: var(--teal-900);

@@ -14,6 +14,25 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install server dependencies
+        run: npm ci --ignore-scripts
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+      - name: Vulnerability gate (root + client, full tree, high+)
+        run: node scripts/audit-gate.mjs . client
+
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -31,6 +50,8 @@ jobs:
         run: npm rebuild bcrypt
       - name: Lint
         run: npm run lint
+      - name: Type gate (tsc --checkJs on server + shared)
+        run: npm run typecheck
       - name: Server tests
         run: npm test
 
@@ -77,19 +98,129 @@ jobs:
       - name: Install client dependencies
         working-directory: client
         run: npm ci
-      - name: Build client (E2E placeholder Firebase config)
+      # No Firebase env on purpose (A3): the client resolves its web config at
+      # runtime from /config.json, so a CI build needs no secrets — this is
+      # what makes the release tarball deployable as-is.
+      - name: Build client (no Firebase env needed)
         working-directory: client
-        env:
-          # Non-secret placeholder web config so the SPA mounts without a real
-          # Firebase project. The E2E suite is guest-only and never signs in.
-          REACT_APP_FIREBASE_API_KEY: AIzaE2E-placeholder-not-real-key
-          REACT_APP_FIREBASE_AUTH_DOMAIN: mybooks-e2e-fake.firebaseapp.com
-          REACT_APP_FIREBASE_PROJECT_ID: mybooks-e2e-fake
-          REACT_APP_FIREBASE_STORAGE_BUCKET: mybooks-e2e-fake.appspot.com
-          REACT_APP_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
-          REACT_APP_FIREBASE_APP_ID: "1:000000000000:web:e2eplaceholder"
         run: npm run build
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
       - name: Run E2E smoke tests
         run: npm run test:e2e
+
+  release-dry-run:
+    # The same asset steps release.yml runs on a v* tag, as a dry run on every
+    # PR: a broken publish step (tarball, SBOMs, checksums, no-.env assertion)
+    # fails here instead of burning a tag. No upload, no gh, no write scopes.
+    name: Release asset dry run (tarball + SBOMs + SHA256SUMS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - name: Install server dependencies
+        run: npm ci --ignore-scripts
+      - name: Build native modules
+        run: npm rebuild bcrypt
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+      - name: Vulnerability gate (root + client, full tree, high+)
+        run: node scripts/audit-gate.mjs . client
+      - name: Lint (root)
+        run: npm run lint
+      - name: Type gate
+        run: npm run typecheck
+      - name: Server tests (incl. the release-workflow contract test)
+        run: npm test
+      - name: Build client
+        working-directory: client
+        run: npm run build
+      - name: Dry-run the release asset steps
+        env:
+          RELEASE_TAG: v0.0.0-dryrun
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          tar -czf "release/reading-habit-tracker-${RELEASE_TAG}.tar.gz" \
+            server.js src models shared scripts \
+            package.json package-lock.json ecosystem.config.js \
+            README.md LICENSE CHANGELOG.md SECURITY.md docs \
+            client/build
+          if tar -tzf "release/reading-habit-tracker-${RELEASE_TAG}.tar.gz" | grep -E '(^|/)\.env'; then
+            echo "ERROR: .env* file found in the tarball" >&2
+            exit 1
+          fi
+          if tar -tzf "release/reading-habit-tracker-${RELEASE_TAG}.tar.gz" | grep -E '\.map$'; then
+            echo "ERROR: source map found in the tarball" >&2
+            exit 1
+          fi
+          if tar -tzf "release/reading-habit-tracker-${RELEASE_TAG}.tar.gz" | grep -E 'node_modules|(^|/)tests?/'; then
+            echo "ERROR: tests or node_modules found in the tarball" >&2
+            exit 1
+          fi
+          npm sbom --sbom-format=cyclonedx --sbom-type=application > "release/reading-habit-tracker-${RELEASE_TAG}-sbom-root.cdx.json"
+          (cd client && npm sbom --sbom-format=cyclonedx --sbom-type=application > "../release/reading-habit-tracker-${RELEASE_TAG}-sbom-client.cdx.json")
+          cd release
+          sha256sum reading-habit-tracker-${RELEASE_TAG}.tar.gz reading-habit-tracker-${RELEASE_TAG}-sbom-root.cdx.json reading-habit-tracker-${RELEASE_TAG}-sbom-client.cdx.json > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cd ..
+          rm -rf release
+
+  prod-install-smoke:
+    # Lean production install proof: unpack the dry-run tarball, install with
+    # --omit=dev, boot server.js in production mode against a loopback MongoDB
+    # and assert /, /healthz, /config.json and a 401 on /api/auth/status.
+    name: Production install smoke (npm ci --omit=dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - name: Install + build (full install here; the smoke reinstalls lean)
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild bcrypt
+          cd client && npm ci && npm run build
+      - name: Create the release tarball (same steps as release.yml)
+        env:
+          RELEASE_TAG: v0.0.0-dryrun
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          tar -czf "release/reading-habit-tracker-${RELEASE_TAG}.tar.gz" \
+            server.js src models shared scripts \
+            package.json package-lock.json ecosystem.config.js \
+            README.md LICENSE CHANGELOG.md SECURITY.md docs \
+            client/build
+      - name: Run the lean-install smoke
+        env:
+          MONGO_URI: mongodb://127.0.0.1:27017/smoke
+        run: node scripts/prod-install-smoke.mjs "release/reading-habit-tracker-v0.0.0-dryrun.tar.gz" "$MONGO_URI" 5094
