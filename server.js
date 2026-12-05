@@ -1,4 +1,11 @@
-require('dotenv').config();
+// Load .env when present, using Node's built-in loader (same semantics as the
+// dotenv package: existing environment variables win, a missing file is fine).
+// This replaces the dotenv dependency on Node >= 22.
+try {
+  process.loadEnvFile();
+} catch (err) {
+  if (err.code !== 'ENOENT') throw err;
+}
 const logger = require('./src/logger');
 const { assertSafeTestMongoUri, assertSessionSecret } = require('./src/safety');
 
