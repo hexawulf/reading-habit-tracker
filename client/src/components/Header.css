@@ -75,6 +75,26 @@
   background-color: var(--current-border);
 }
 
+/* D1: header controls are <button>s now; reset the browser button look so
+   they match the .nav-link items, and keep a visible keyboard focus ring. */
+.nav-button,
+.dropdown-button {
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+.dropdown-button {
+  width: 100%;
+  text-align: left;
+}
+.nav-button:focus-visible,
+.dropdown-button:focus-visible,
+.user-avatar-button:focus-visible {
+  outline: 2px solid var(--current-link);
+  outline-offset: 2px;
+}
+
 .user-menu {
   position: relative; 
   display: flex;

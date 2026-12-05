@@ -12,7 +12,7 @@ const RATING_COLORS = [ // Night Owl friendly rating colors
 ];
 
 export default function ReadingStats() {
-  const { stats, loading, error } = useReadingData(); // Added loading and error
+  const { stats, readingData, loading, error } = useReadingData();
 
   if (loading) return <div className="loading"><div className="spinner"></div><p>Loading stats...</p></div>;
   if (error) return <div className="error-container"><h2>Error Loading Stats</h2><p>{error}</p></div>;
@@ -32,7 +32,7 @@ export default function ReadingStats() {
   // Current `pageData` is just a list of all page counts, which isn't ideal for BarChart directly.
   // Let's assume we want to show books by page count ranges.
   const pageRanges = [
-    { name: '0-100', range: [0, 100] },
+    { name: '1-100', range: [1, 100] },
     { name: '101-200', range: [101, 200] },
     { name: '201-300', range: [201, 300] },
     { name: '301-400', range: [301, 400] },
@@ -40,10 +40,12 @@ export default function ReadingStats() {
     { name: '500+', range: [501, Infinity] },
   ];
 
+  // D1: count the books from the context (stats has no readingData, so this
+  // chart was always empty); books without a page count are not bucketed.
   const booksByPageRange = pageRanges.map(rangeInfo => {
-    const count = (stats?.readingData || []).filter(book => {
+    const count = (Array.isArray(readingData) ? readingData : []).filter(book => {
       const pages = book?.pages || 0;
-      return pages >= rangeInfo.range[0] && pages <= rangeInfo.range[1];
+      return pages > 0 && pages >= rangeInfo.range[0] && pages <= rangeInfo.range[1];
     }).length;
     return { name: rangeInfo.name, count };
   }).filter(r => r.count > 0);
