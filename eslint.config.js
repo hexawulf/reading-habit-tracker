@@ -38,8 +38,8 @@ module.exports = [
     },
   },
   {
-    // Playwright E2E suite and its config / bootstrap (ESM).
-    files: ['e2e/**/*.mjs', 'playwright.config.mjs'],
+    // Repo scripts (ESM) and the Playwright E2E suite + its config / bootstrap.
+    files: ['scripts/**/*.mjs', 'e2e/**/*.mjs', 'playwright.config.mjs'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
