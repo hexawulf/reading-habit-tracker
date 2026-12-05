@@ -149,6 +149,30 @@ app.get('/healthz', (req, res) => {
   res.status(200).json({ ok: true, timestamp: new Date().toISOString() });
 });
 
+// A3 (release workflow): runtime Firebase WEB config. The client fetches
+// /config.json at start-up, so a CI-built release deploys as-is without
+// rebuilding the client. The web config is public by design (it ships in
+// every browser anyway); real values live only in the server environment,
+// never in the repo. Only set variables are returned; an empty object makes
+// the client fall back to its build-time config, so the current deploy keeps
+// working unchanged. connectSrc 'self' already allows this fetch.
+app.get('/config.json', (_req, res) => {
+  const web = {
+    apiKey: process.env.FIREBASE_WEB_API_KEY,
+    authDomain: process.env.FIREBASE_WEB_AUTH_DOMAIN,
+    projectId: process.env.FIREBASE_WEB_PROJECT_ID,
+    storageBucket: process.env.FIREBASE_WEB_STORAGE_BUCKET,
+    messagingSenderId: process.env.FIREBASE_WEB_MESSAGING_SENDER_ID,
+    appId: process.env.FIREBASE_WEB_APP_ID
+  };
+  const out = {};
+  for (const [key, value] of Object.entries(web)) {
+    if (value) out[key] = value;
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  res.json(out);
+});
+
 // Serve static files from the client build directory.
 // RH-11: hashed assets under /assets/ (Vite's output dir) are immutable and
 // cached for a year; everything else (the HTML shell) is no-cache so a deploy

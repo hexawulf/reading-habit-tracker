@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import './Auth.css';
-// Import only the necessary auth instance from firebase.js
-import { auth } from '../firebase'; 
+// The auth instance is initialized lazily from the runtime /config.json
+// (fallback: build-time env); await firebaseReady() before using it.
+import { firebaseReady, getAuthInstance } from '../firebase';
 // Keep GoogleAuthProvider and signInWithPopup if they are used directly with the imported auth
 import { GoogleAuthProvider, signInWithPopup } from '@firebase/auth'; 
 
@@ -19,8 +20,8 @@ const Auth = ({ _onClose }) => {
 
   const handleGoogleLogin = async () => {
     try {
-      // 'auth' is now the imported auth instance from firebase.js
-      const result = await signInWithPopup(auth, googleProvider); 
+      await firebaseReady();
+      const result = await signInWithPopup(getAuthInstance(), googleProvider); 
       if (!result?.user?.accessToken) {
         setError('Google login failed - no access token received');
         return;

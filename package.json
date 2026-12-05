@@ -7,7 +7,7 @@
   "scripts": {
     "build": "cd client && npm run build",
     "start": "node server.js",
-    "dev": "NODE_ENV=development nodemon server.js",
+    "dev": "NODE_ENV=development node --watch server.js",
     "client": "cd client && npm start",
     "install-client": "cd client && npm ci",
     "lint": "eslint .",
@@ -41,17 +41,16 @@
     "globals": "^17.14.0",
     "jest": "^30.5.2",
     "mongodb-memory-server": "^11.3.0",
-    "nodemon": "^3.0.1",
     "supertest": "^7.3.2",
     "typescript": "^5.9.3",
     "@eslint/js": "^10.0.1"
   },
   "overrides": {
-    "nodemon": {
-      "minimatch": "^11.0.10"
-    },
     "websocket-driver": "^0.8.3",
-    "cross-spawn": "^8.0.0"
+    "cross-spawn": "^8.0.0",
+    "mongodb": {
+      "gcp-metadata": "^9.2.3"
+    }
   },
   "engines": {
     "node": ">=22.0.0"
