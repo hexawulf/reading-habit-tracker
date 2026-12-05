@@ -172,3 +172,22 @@ describe('Header Component', () => {
     expect(screen.queryByTestId('about-modal')).not.toBeInTheDocument();
   });
 });
+
+// D1: the header controls are real buttons, so they are reachable with Tab and
+// work with Enter/Space (they were <span onClick> / <div onClick> before).
+describe('D1 header controls are keyboard-accessible buttons', () => {
+  test('About and theme toggle are buttons with accessible names', async () => {
+    storageService.checkAuth.mockResolvedValue({ isAuthenticated: false, user: null });
+    renderHeader();
+    expect(screen.getByRole('button', { name: 'About Reading Tracker' })).toHaveAttribute('type', 'button');
+    const theme = screen.getByRole('button', { name: /Switch to (Light|Dark) Mode/ });
+    expect(theme).toHaveAttribute('type', 'button');
+  });
+
+  test('Logout in the account menu is a button', async () => {
+    storageService.checkAuth.mockResolvedValue({ isAuthenticated: true, user: { name: 'Test User' } });
+    renderHeader();
+    fireEvent.click(await screen.findByTitle('Test User'));
+    expect(screen.getByRole('button', { name: /Logout/ })).toBeInTheDocument();
+  });
+});

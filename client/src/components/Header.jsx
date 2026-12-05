@@ -97,21 +97,26 @@ const Header = () => { // Removed toggleSidebar prop
               <button type="button" className="demo-clear" onClick={clearAllData}>Clear demo</button>
             </span>
           )}
-          <span 
-            className="nav-link about-icon" 
-            onClick={toggleAboutModal} 
+          {/* D1: real buttons, so Tab reaches them and Enter/Space work. */}
+          <button
+            type="button"
+            className="nav-link nav-button about-icon"
+            onClick={toggleAboutModal}
             title="About Reading Tracker"
+            aria-label="About Reading Tracker"
           >
-            <FiInfo />
-          </span>
-          <span 
-            className="nav-link theme-toggle-icon"
+            <FiInfo aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="nav-link nav-button theme-toggle-icon"
             onClick={toggleTheme}
             title={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            style={{ cursor: 'pointer', marginLeft: '10px' }} 
+            aria-label={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            style={{ marginLeft: '10px' }}
           >
-            {theme === 'dark' ? <FiSun /> : <FiMoon />}
-          </span>
+            {theme === 'dark' ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
+          </button>
           <a
             href="https://github.com/hexawulf/reading-habit-tracker" 
             target="_blank" 
@@ -137,9 +142,9 @@ const Header = () => { // Removed toggleSidebar prop
                 <Link to="/settings" className="dropdown-item" onClick={() => setShowUserDropdown(false)}>
                   <FiSettings /> Settings
                 </Link>
-                <div className="dropdown-item" onClick={handleLogout} style={{cursor: 'pointer'}}>
-                  <FiLogOut /> Logout
-                </div>
+                <button type="button" className="dropdown-item dropdown-button" onClick={handleLogout}>
+                  <FiLogOut aria-hidden="true" /> Logout
+                </button>
               </div>
             )}
           </div>

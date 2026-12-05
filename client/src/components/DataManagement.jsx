@@ -141,7 +141,7 @@ const DataManagement = () => {
         
         <div className="action-card danger-zone">
           <h3>Clear All Data</h3>
-          <p>Remove all your reading data from this device. This cannot be undone.</p>
+          <p>Deletes your reading data from this browser and, when you are signed in, from your account. This cannot be undone.</p>
           <button 
             className="action-button clear-button"
             onClick={handleClearData}
@@ -154,8 +154,8 @@ const DataManagement = () => {
       <div className="data-info">
         <h3>About Your Data</h3>
         <p>
-          Your reading data is stored locally on your device using browser storage. 
-          It is not sent to any server or shared with anyone else.
+          As a guest, your data stays in this browser (local storage) and is never stored on the server.
+          When you are signed in, your book list is saved to your account so it loads on any device.
         </p>
         <div className="data-stats">
           <div>Books tracked: <strong>{readingData?.length || 0}</strong></div>

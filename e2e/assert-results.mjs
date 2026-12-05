@@ -21,7 +21,7 @@ export const REPORT =
 
 // Minimum number of passed tests per mode. Raise these when tests are added;
 // a drop below them means tests were removed, filtered out or not collected.
-export const MIN_PASSED = { local: 22, live: 13 };
+export const MIN_PASSED = { local: 23, live: 14 };
 
 export function check(report, mode) {
   const s = report.stats || {};

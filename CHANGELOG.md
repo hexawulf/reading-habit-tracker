@@ -23,6 +23,8 @@
   load up front in the same order, so no page looks different.
 
 ### Accessibility
+- Header About, theme toggle and Logout are real buttons with accessible
+  names and a visible focus ring; before, Tab skipped them.
 - Every view, the About modal and the sign-in dialog pass axe-core WCAG 2.1
   A/AA in both themes. Contrast fixes: Recent Books header, sort and page
   buttons use the teal accent instead of green; the Clear Data button is
@@ -46,6 +48,12 @@
   live site (guest uploads are parsed in memory and not stored).
 
 ### Fixed
+- Reading Stats "Books by Page Count" always said "No page data
+  available." (it read a field the stats object never had). It now counts
+  your books; books without a page count are left out.
+- Data Management said your data "is not sent to any server". That is true
+  for guests only; the copy now says what is stored for signed-in users and
+  what Clear Data deletes.
 - Negative "Number of Pages" values in a CSV are read as 0 instead of
   lowering page totals.
 - A CSV that is not a Goodreads export (no `Title` / `Exclusive Shelf`
