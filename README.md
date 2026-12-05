@@ -445,6 +445,7 @@ Rollback: `mv "$APP" "$APP-$V-bad" && mv "$APP-previous" "$APP" && cd "$APP" && 
 
 | Version | Date | Highlights |
 |---|---|---|
+| **1.4.0** | 2026-12 | Try-the-demo library; To-Read Pile, book search and filters, pace to goal; security audit fixes (sign-in rate limits, Origin check, fail-closed CORS, bcrypt 12); attested releases with SBOMs; React 19 + Express 5; first-load JS 281 → 97 kB gzip; WCAG 2.1 AA contrast and keyboard header; 23-test E2E suite with a live write guard |
 | **1.3.1** | 2026-11 | Canonical teal UI (slate surfaces, teal actions, MB favicons); test/dev guards that keep tests off the live database; fail-fast `SESSION_SECRET`; explicit `install-client` instead of `postinstall`; real `robots.txt` + `sitemap.xml` |
 | **1.3.0** | 2026-11 | Zero `npm audit` advisories (root + client); modular `server.js` (routers + CSV module); modular Firebase SDKs; React Router 7; SHA-pinned CI on Node 24 + Dependabot + `SECURITY.md`; Playwright E2E smoke suite |
 | **1.2.1** | 2026-11 | Collapsed duplicate stats module to one shared source; removed unused Chart.js and axios; removed duplicate root icons |

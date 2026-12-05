@@ -3,8 +3,8 @@ import './AboutModal.css';
 
 // A10: kept in sync with package.json, CHANGELOG and README by
 // tests/version-sync.test.js; the release commit bumps all four.
-export const APP_VERSION = '1.3.1';
-const RELEASED = 'November 2026';
+export const APP_VERSION = '1.4.0';
+const RELEASED = 'December 2026';
 const RELEASE_NOTES_URL = `https://github.com/hexawulf/reading-habit-tracker/releases/tag/v${APP_VERSION}`;
 
 const AboutModal = ({ onClose }) => {

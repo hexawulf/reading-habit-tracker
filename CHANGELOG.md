@@ -2,8 +2,10 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
 ### Security
-- Audit 2026-12-05 ([docs/security/SECURITY_AUDIT_2026-12-05.md](docs/security/SECURITY_AUDIT_2026-12-05.md)),
+- Audit 2026-12-05 ([docs/security/SECURITY_AUDIT_2026-12-05.md](https://github.com/hexawulf/reading-habit-tracker/blob/main/docs/security/SECURITY_AUDIT_2026-12-05.md)),
   no open Critical or High findings:
   - Register, login and Google sign-in are rate limited (20 per 15 minutes
     per IP); before, only uploads were.
