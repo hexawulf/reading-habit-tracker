@@ -1,0 +1,19 @@
+# Reading Habit Tracker
+
+> Reading Habit Tracker turns your Goodreads library export (CSV) into a reading dashboard: totals, books per month, pages per day, pace to your yearly goal, top authors, rating distribution and your to-read pile.
+
+The demo library loads in the browser with no upload and no account. Guests keep everything in the browser; signing in with Google or a username is optional and only needed to use the library on more than one device.
+
+## Docs
+- [Home](https://mybooks.piapps.dev/): open the app, then choose Try the demo library or upload a Goodreads CSV
+- [Developer guide](https://github.com/hexawulf/reading-habit-tracker/blob/main/docs/DEVELOPMENT.md): local setup and tests
+
+## Source
+- [reading-habit-tracker on GitHub](https://github.com/hexawulf/reading-habit-tracker): source code and releases (MIT)
+- [README](https://github.com/hexawulf/reading-habit-tracker#readme): features, install and configuration
+- [Changelog](https://github.com/hexawulf/reading-habit-tracker/blob/main/CHANGELOG.md): release history
+- [Security policy](https://github.com/hexawulf/reading-habit-tracker/blob/main/SECURITY.md): how to report a vulnerability
+- [Security audit](https://github.com/hexawulf/reading-habit-tracker/blob/main/docs/security/SECURITY_AUDIT_2026-12-05.md): latest published audit and its fixes
+
+## Optional
+- [0xwulf.dev](https://0xwulf.dev/): the author, 0xWulf, and other projects
