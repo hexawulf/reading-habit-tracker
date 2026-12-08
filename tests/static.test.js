@@ -10,7 +10,7 @@ const buildDir = path.join(__dirname, '..', 'client', 'build');
 const publicDir = path.join(__dirname, '..', 'client', 'public');
 const assetsDir = path.join(buildDir, 'assets');
 const FIXTURE_JS = 'kiro-test-fixture.abc123.js';
-const CRAWL_FILES = ['robots.txt', 'sitemap.xml'];
+const CRAWL_FILES = ['robots.txt', 'sitemap.xml', 'llms.txt'];
 let createdBuild = false;
 let createdIndex = false;
 let createdFixtureJs = false;
@@ -99,6 +99,30 @@ describe('RH-11: caching and static 404s', () => {
     expect(res.text).toContain('http://www.sitemaps.org/schemas/sitemap/0.9');
     expect(res.text).not.toMatch(/<html/i);
     expect(res.text).not.toMatch(/<!doctype html/i);
+  });
+
+  test('llms.txt is a plain-text summary with absolute links, not the SPA shell', async () => {
+    const res = await request(app).get('/llms.txt');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/text\/plain/);
+    expect(res.text.startsWith('# Reading Habit Tracker\n\n> ')).toBe(true);
+    expect(res.text).toContain('](https://mybooks.piapps.dev/)');
+    expect(res.text).not.toMatch(/\]\((?!https:\/\/)/);
+    expect(res.text).not.toMatch(/<!doctype html/i);
+  });
+
+  test('a missing llms.txt is plain-text 404, not the SPA shell', async () => {
+    const llmsPath = path.join(buildDir, 'llms.txt');
+    const backup = fs.readFileSync(llmsPath);
+    fs.rmSync(llmsPath);
+    try {
+      const res = await request(app).get('/llms.txt');
+      expect(res.status).toBe(404);
+      expect(res.headers['content-type']).toMatch(/text\/plain/);
+      expect(res.text).not.toMatch(/<!doctype html/i);
+    } finally {
+      fs.writeFileSync(llmsPath, backup);
+    }
   });
 
   test('a missing robots.txt is plain-text 404, not the SPA shell', async () => {
