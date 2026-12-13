@@ -12,7 +12,7 @@ the security controls.
 |---|---|---|
 | **Node.js** | ≥ 22 (CI and releases on 24) | Runtime |
 | **Express** | 5 | HTTP server & REST API |
-| **Mongoose** | 8 | MongoDB ODM |
+| **Mongoose** | 9 | MongoDB ODM |
 | **MongoDB Atlas** | — | Cloud database (accounts & reading data) |
 | **Firebase Admin SDK** | 14 | Server-side Google ID-token verification, with revocation check |
 | **express-session + connect-mongo** | 6 | Sessions stored in MongoDB (14-day TTL) |
