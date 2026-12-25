@@ -3,7 +3,7 @@ import './AboutModal.css';
 
 // A10: kept in sync with package.json, CHANGELOG and README by
 // tests/version-sync.test.js; the release commit bumps all four.
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.4.1';
 const RELEASED = 'December 2026';
 const RELEASE_NOTES_URL = `https://github.com/hexawulf/reading-habit-tracker/releases/tag/v${APP_VERSION}`;
 
@@ -72,12 +72,18 @@ const AboutModal = ({ onClose }) => {
 
         <h3>What's new in {APP_VERSION}</h3>
         <ul>
-          <li>Try the demo library: explore every view without a Goodreads export or an account</li>
-          <li>To-Read Pile: your to-read and currently-reading shelves, with book and page totals</li>
-          <li>Search and filter your books by title, author, rating and year read</li>
-          <li>Pace to Goal: a year-end projection and the books per week you still need</li>
-          <li>Faster first load, keyboard-friendly header and better contrast in both themes</li>
-          <li>Security hardening: sign-in rate limits, an Origin check and stronger password hashing</li>
+          <li>Security update: a new MongoDB driver that fixes one critical and one high advisory</li>
+          <li>
+            From 1.4.0:
+            <ul>
+              <li>Try the demo library: explore every view without a Goodreads export or an account</li>
+              <li>To-Read Pile: your to-read and currently-reading shelves, with book and page totals</li>
+              <li>Search and filter your books by title, author, rating and year read</li>
+              <li>Pace to Goal: a year-end projection and the books per week you still need</li>
+              <li>Faster first load, keyboard-friendly header and better contrast in both themes</li>
+              <li>Security hardening: sign-in rate limits, an Origin check and stronger password hashing</li>
+            </ul>
+          </li>
         </ul>
         <p>
           <a href={RELEASE_NOTES_URL} target="_blank" rel="noopener noreferrer">

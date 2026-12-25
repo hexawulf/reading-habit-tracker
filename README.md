@@ -108,7 +108,7 @@ published. Each release ships a server + client tarball, CycloneDX SBOMs (server
 `SHA256SUMS`, all with a GitHub build-provenance attestation.
 
 ```bash
-V=v1.4.0
+V=v1.4.1
 gh release download "$V" --repo hexawulf/reading-habit-tracker --dir "rht-$V" && cd "rht-$V"
 sha256sum -c SHA256SUMS
 gh attestation verify "reading-habit-tracker-$V.tar.gz" --repo hexawulf/reading-habit-tracker
@@ -127,6 +127,7 @@ CSP, upload caps. Report vulnerabilities privately, see [SECURITY.md](SECURITY.m
 
 | Version | Date | Highlights |
 |---|---|---|
+| **1.4.1** | 2026-12 | Security update: Mongoose 9 with MongoDB driver 7.9, which fixes one critical, one high and one medium driver advisory; routine dependency updates |
 | **1.4.0** | 2026-12 | Try-the-demo library; To-Read Pile, book search and filters, pace to goal; security audit fixes (sign-in rate limits, Origin check, fail-closed CORS, bcrypt 12); attested releases with SBOMs; React 19 + Express 5; first-load JS 281 → 97 kB gzip; WCAG 2.1 AA contrast and keyboard header; 23-test E2E suite with a live write guard |
 | **1.3.1** | 2026-11 | Canonical teal UI (slate surfaces, teal actions, MB favicons); test/dev guards that keep tests off the live database; fail-fast `SESSION_SECRET`; explicit `install-client` instead of `postinstall`; real `robots.txt` + `sitemap.xml` |
 | **1.3.0** | 2026-11 | Zero `npm audit` advisories (root + client); modular `server.js` (routers + CSV module); modular Firebase SDKs; React Router 7; SHA-pinned CI on Node 24 + Dependabot + `SECURITY.md`; Playwright E2E smoke suite |
