@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-26
+
+Security and maintenance release. No feature changes and no data migration.
+
 ### Security
 - Mongoose 9 with MongoDB driver 7.9 (was Mongoose 8 with driver 6.20), which fixes GHSA-qmhq-mh7j-xr7c
   (critical, SRV records could redirect `mongodb+srv://` traffic), GHSA-77w5-j825-v4qm (high, only with
@@ -10,6 +14,12 @@
 ### Changed
 - `npm test` runs Jest with `--experimental-vm-modules`: the new driver loads `os` with a dynamic
   `import()`, which Jest otherwise rejects, so every connection failed in tests (never in production).
+- Routine updates: firebase-admin 14.7, express-rate-limit 8.7.6, Playwright 1.66, and dev tools
+  (jsdom 31, globals 17, mongodb-memory-server 12).
+- Shorter README with new screenshots; the reference part moved to `docs/DEVELOPMENT.md`.
+
+### Added
+- `/llms.txt` describes the app for AI search and agents.
 
 ## [1.4.0] - 2026-12-05
 
